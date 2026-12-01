@@ -1,5 +1,5 @@
-/* Organização SUE — service worker gerado por tools/build_sw.py. Versão 4e71eaed5d */
-var CACHE = "org-sue-4e71eaed5d";
+/* Organização SUE — service worker gerado por tools/build_sw.py. Versão aea9b446d3 */
+var CACHE = "org-sue-aea9b446d3";
 var ARQUIVOS = [
  "index.html",
  "styles.css",
@@ -10,11 +10,8 @@ var ARQUIVOS = [
  "icons/icon-192.png",
  "icons/icon-512.png",
  "icons/icon-maskable-512.png",
- "assets/capa.webp",
- "assets/favicon.png",
  "assets/linha-batimentos.png",
- "assets/logo-branco.png",
- "assets/logo.png"
+ "assets/logo-branco.png"
 ];
 self.addEventListener("install", function (e) {
   e.waitUntil(caches.open(CACHE).then(function (c) {
