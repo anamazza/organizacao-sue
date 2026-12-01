@@ -1,7 +1,8 @@
-/* Gerado por tools/importar_planilha.py a partir de "plano de acao.xlsx" em 01/12/2026 15:41. Não edite à mão. */
+/* Gerado por tools/importar_planilha.py a partir de "plano de acao.xlsx" em 01/12/2026 15:53. Não edite à mão. */
 window.DADOS = {
- "geradoEm": "01/12/2026 15:41",
+ "geradoEm": "01/12/2026 15:53",
  "planilha": "plano de acao.xlsx",
+ "fonteProgramacao": "programacao.docx",
  "evento": {
   "nome": "1º Simpósio de Urgência e Emergência",
   "orgao": "SMS-Rio · SUBHUE",
@@ -21,7 +22,7 @@ window.DADOS = {
  ],
  "programacao": [
   {
-   "id": "a03",
+   "id": "a01",
    "dia": "2026-12-03",
    "hora": "10:00",
    "tipo": "mesa",
@@ -53,7 +54,7 @@ window.DADOS = {
    "nota": ""
   },
   {
-   "id": "a04",
+   "id": "a02",
    "dia": "2026-12-03",
    "hora": "10:30",
    "tipo": "oficina",
@@ -69,11 +70,11 @@ window.DADOS = {
    "nota": ""
   },
   {
-   "id": "a05",
+   "id": "a03",
    "dia": "2026-12-03",
    "hora": "11:00",
    "tipo": "palestra",
-   "titulo": "Trauma - Doença do seculo",
+   "titulo": "Trauma - Doença do século",
    "local": "Auditório",
    "pessoas": [
     {
@@ -85,7 +86,7 @@ window.DADOS = {
    "nota": ""
   },
   {
-   "id": "a06",
+   "id": "a04",
    "dia": "2026-12-03",
    "hora": "11:00",
    "tipo": "oficina",
@@ -101,11 +102,11 @@ window.DADOS = {
    "nota": ""
   },
   {
-   "id": "a07",
+   "id": "a05",
    "dia": "2026-12-03",
    "hora": "11:30",
    "tipo": "palestra",
-   "titulo": "Atendimento em Múltiplas Vítimas ( experiencia de um hospital e da rede)",
+   "titulo": "Atendimento em Múltiplas Vítimas ( experiência de um hospital e da rede)",
    "local": "Sala 1",
    "pessoas": [
     {
@@ -121,7 +122,7 @@ window.DADOS = {
    "nota": ""
   },
   {
-   "id": "a08",
+   "id": "a06",
    "dia": "2026-12-03",
    "hora": "11:30",
    "tipo": "oficina",
@@ -137,7 +138,7 @@ window.DADOS = {
    "nota": ""
   },
   {
-   "id": "a09",
+   "id": "a07",
    "dia": "2026-12-03",
    "hora": "13:00",
    "tipo": "mesa",
@@ -173,7 +174,7 @@ window.DADOS = {
    "nota": ""
   },
   {
-   "id": "a10",
+   "id": "a08",
    "dia": "2026-12-03",
    "hora": "14:00",
    "tipo": "palestra",
@@ -189,7 +190,7 @@ window.DADOS = {
    "nota": ""
   },
   {
-   "id": "a11",
+   "id": "a09",
    "dia": "2026-12-03",
    "hora": "14:00",
    "tipo": "palestra",
@@ -209,7 +210,7 @@ window.DADOS = {
    "nota": ""
   },
   {
-   "id": "a12",
+   "id": "a10",
    "dia": "2026-12-03",
    "hora": "14:30",
    "tipo": "palestra",
@@ -225,7 +226,7 @@ window.DADOS = {
    "nota": ""
   },
   {
-   "id": "a13",
+   "id": "a11",
    "dia": "2026-12-03",
    "hora": "14:30",
    "tipo": "oficina",
@@ -241,7 +242,7 @@ window.DADOS = {
    "nota": ""
   },
   {
-   "id": "a14",
+   "id": "a12",
    "dia": "2026-12-03",
    "hora": "15:00",
    "tipo": "mesa",
@@ -249,11 +250,11 @@ window.DADOS = {
    "local": "Auditório",
    "pessoas": [
     {
-     "nome": "Patricia Fernandes (Psiquiatra CER Centro)",
+     "nome": "Patrícia Fernandes (Psiquiatra CER Centro)",
      "papel": "palestrante"
     },
     {
-     "nome": "Sandra Mello (Medico sala vermelha)",
+     "nome": "Sandra Mello",
      "papel": "palestrante"
     },
     {
@@ -261,7 +262,7 @@ window.DADOS = {
      "papel": "palestrante"
     },
     {
-     "nome": "Marcos Aurelio - Rio saude",
+     "nome": "Marcos Aurelio (Rio saude)",
      "papel": "palestrante"
     },
     {
@@ -277,7 +278,7 @@ window.DADOS = {
    "nota": ""
   },
   {
-   "id": "a15",
+   "id": "a13",
    "dia": "2026-12-03",
    "hora": "15:00",
    "tipo": "oficina",
@@ -293,7 +294,7 @@ window.DADOS = {
    "nota": ""
   },
   {
-   "id": "a16",
+   "id": "a14",
    "dia": "2026-12-03",
    "hora": "16:00",
    "tipo": "palestra",
@@ -309,7 +310,7 @@ window.DADOS = {
    "nota": ""
   },
   {
-   "id": "a17",
+   "id": "a15",
    "dia": "2026-12-03",
    "hora": "16:30",
    "tipo": "oficina",
@@ -325,7 +326,7 @@ window.DADOS = {
    "nota": ""
   },
   {
-   "id": "a18",
+   "id": "a16",
    "dia": "2026-12-03",
    "hora": "16:30",
    "tipo": "palestra",
@@ -341,7 +342,7 @@ window.DADOS = {
    "nota": ""
   },
   {
-   "id": "a19",
+   "id": "a17",
    "dia": "2026-12-03",
    "hora": "17:00",
    "tipo": "palestra",
@@ -361,7 +362,7 @@ window.DADOS = {
    "nota": ""
   },
   {
-   "id": "a21",
+   "id": "a18",
    "dia": "2026-12-04",
    "hora": "09:30",
    "tipo": "mesa",
@@ -369,19 +370,19 @@ window.DADOS = {
    "local": "Auditório",
    "pessoas": [
     {
-     "nome": "Carlos Alberto Costa - Pedro 2",
+     "nome": "Carlos Alberto Costa (Pedro 2)",
      "papel": "palestrante"
     },
     {
-     "nome": "Ernesto - CER Leblon",
+     "nome": "Ernesto Novaes",
      "papel": "palestrante"
     },
     {
-     "nome": "Yago Barros - UPA CDD",
+     "nome": "Yago Barros (UPA CDD)",
      "papel": "palestrante"
     },
     {
-     "nome": "Simone Lindemayer - HMSA",
+     "nome": "Simone Lindemayer (HMSA)",
      "papel": "palestrante"
     },
     {
@@ -397,7 +398,7 @@ window.DADOS = {
    "nota": ""
   },
   {
-   "id": "a22",
+   "id": "a19",
    "dia": "2026-12-04",
    "hora": "09:30",
    "tipo": "oficina",
@@ -413,7 +414,7 @@ window.DADOS = {
    "nota": ""
   },
   {
-   "id": "a23",
+   "id": "a20",
    "dia": "2026-12-04",
    "hora": "10:30",
    "tipo": "palestra",
@@ -429,7 +430,7 @@ window.DADOS = {
    "nota": ""
   },
   {
-   "id": "a24",
+   "id": "a21",
    "dia": "2026-12-04",
    "hora": "11:00",
    "tipo": "palestra",
@@ -445,7 +446,7 @@ window.DADOS = {
    "nota": ""
   },
   {
-   "id": "a25",
+   "id": "a22",
    "dia": "2026-12-04",
    "hora": "11:00",
    "tipo": "oficina",
@@ -461,7 +462,7 @@ window.DADOS = {
    "nota": ""
   },
   {
-   "id": "a26",
+   "id": "a23",
    "dia": "2026-12-04",
    "hora": "11:30",
    "tipo": "mesa",
@@ -493,7 +494,7 @@ window.DADOS = {
    "nota": ""
   },
   {
-   "id": "a27",
+   "id": "a24",
    "dia": "2026-12-04",
    "hora": "13:30",
    "tipo": "oficina",
@@ -509,7 +510,7 @@ window.DADOS = {
    "nota": ""
   },
   {
-   "id": "a28",
+   "id": "a25",
    "dia": "2026-12-04",
    "hora": "13:30",
    "tipo": "palestra",
@@ -525,7 +526,7 @@ window.DADOS = {
    "nota": ""
   },
   {
-   "id": "a29",
+   "id": "a26",
    "dia": "2026-12-04",
    "hora": "14:00",
    "tipo": "mesa",
@@ -533,7 +534,11 @@ window.DADOS = {
    "local": "Auditório",
    "pessoas": [
     {
-     "nome": "Suana Lemos (enfermeiro)",
+     "nome": "Daniel Da Mata",
+     "papel": "palestrante"
+    },
+    {
+     "nome": "Rachel Brandão",
      "papel": "palestrante"
     },
     {
@@ -541,11 +546,11 @@ window.DADOS = {
      "papel": "palestrante"
     },
     {
-     "nome": "Ernesto (CER Centro)",
+     "nome": "Ernesto Novaes",
      "papel": "palestrante"
     },
     {
-     "nome": "Georgea",
+     "nome": "Georgea Artilles",
      "papel": "palestrante"
     },
     {
@@ -558,10 +563,10 @@ window.DADOS = {
     "Fisioterapia — Suporte respiratório: da avaliação à intervenção",
     "Medicina — Decisões críticas: o que não pode esperar"
    ],
-   "nota": "Outra versão da planilha lista: Daniel Da Mata, Rachel Brandão, Raiza Borghi, Ernesto Novaes, Georgea Artilles."
+   "nota": ""
   },
   {
-   "id": "a30",
+   "id": "a27",
    "dia": "2026-12-04",
    "hora": "14:30",
    "tipo": "oficina",
@@ -577,7 +582,7 @@ window.DADOS = {
    "nota": ""
   },
   {
-   "id": "a31",
+   "id": "a28",
    "dia": "2026-12-04",
    "hora": "15:00",
    "tipo": "palestra",
@@ -593,7 +598,7 @@ window.DADOS = {
    "nota": ""
   },
   {
-   "id": "a32",
+   "id": "a29",
    "dia": "2026-12-04",
    "hora": "15:00",
    "tipo": "palestra",
@@ -609,7 +614,7 @@ window.DADOS = {
    "nota": ""
   },
   {
-   "id": "a33",
+   "id": "a30",
    "dia": "2026-12-04",
    "hora": "16:30",
    "tipo": "palestra",
@@ -625,7 +630,7 @@ window.DADOS = {
    "nota": ""
   },
   {
-   "id": "a34",
+   "id": "a31",
    "dia": "2026-12-04",
    "hora": "17:00",
    "tipo": "palestra",

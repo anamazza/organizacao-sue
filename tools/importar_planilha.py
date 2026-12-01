@@ -1,21 +1,28 @@
 # -*- coding: utf-8 -*-
-"""Lê a planilha "plano de ação.xlsx" da organização e gera data/dados.js para o guia do evento.
+"""Lê a planilha "plano de ação.xlsx" da organização (e, se existir, o Word "Programação
+simposio.docx") e gera data/dados.js para o guia do evento.
 
 Uso (na pasta do projeto):
     python -I -X utf8 tools/importar_planilha.py                # usa planilha/plano de acao.xlsx
     python -I -X utf8 tools/importar_planilha.py caminho.xlsx   # outro arquivo
 
-Só entram no app as informações de orientação durante o evento: programação (hora, local,
-quem está no palco, falas de cada mesa), trabalhos aprovados com o dia de apresentação e a
-escala da equipe. Controles internos da organização (convites, e-mails, bios, cobrança de
-pôster, plano de ação) ficam só na planilha.
+Fontes:
+- programação: o Word planilha/programacao.docx (tabela Palestras / Palestrante / LOCAL), se
+  existir; senão a aba Cronograma da planilha (com os locais da aba Página5);
+- falas de cada mesa-redonda: aba "Tema e palestrante" (seção Mesa Redonda / Auditório);
+- escala e trabalhos aprovados: abas "Escala" e "Trabalhos Relato de caso aprov".
+
+Só entram no app as informações de orientação durante o evento. Controles internos da
+organização (convites, e-mails, bios, cobrança de pôster, plano de ação) ficam só na planilha.
 """
-import sys, os, re, json, datetime, unicodedata
+import sys, os, re, json, datetime, unicodedata, zipfile
+from xml.etree import ElementTree as ET
 import openpyxl
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 args = [a for a in sys.argv[1:] if not a.startswith("--")]
 ARQ = args[0] if args else os.path.join(ROOT, "planilha", "plano de acao.xlsx")
+DOCX = os.path.join(os.path.dirname(ARQ), "programacao.docx")
 SAIDA = os.path.join(ROOT, "data", "dados.js")
 
 wb = openpyxl.load_workbook(ARQ, data_only=True)
@@ -172,7 +179,40 @@ def local_limpo(local):
     return local
 
 
-programacao, dia = [], None
+def pessoas_de(celula):
+    nomes = itens_numerados(celula)
+    pessoas = []
+    for k in sorted([k for k in nomes if k != "mediador"], key=int):
+        nome = nome_limpo(nomes[k])
+        if nome:
+            pessoas.append({"nome": nome, "papel": "palestrante"})
+    if nomes.get("mediador"):
+        pessoas.append({"nome": nome_limpo(nomes["mediador"]), "papel": "mediador"})
+    return pessoas
+
+
+def linha_programa(ordem, dia, texto_a, celula_nomes, local):
+    """Monta uma atividade a partir do texto "10:00 - Mesa-redonda 1 – Título", da célula de nomes e do local."""
+    m = RE_HORA.match(texto_a)
+    if not m:
+        return None
+    hora = "%02d:%s" % (int(m.group(1)), m.group(2) or "00")
+    resto = " ".join(linhas(m.group(3)))
+    return {
+        "id": "a%02d" % ordem,
+        "dia": dia,
+        "hora": hora,
+        "tipo": tipo_de(resto),
+        "titulo": titulo_limpo(resto),
+        "local": local_limpo(local),
+        "pessoas": pessoas_de(celula_nomes),
+        "subtemas": [],
+        "nota": "",
+    }
+
+
+# Programação da planilha (aba Cronograma, locais da Página5)
+programacao_xlsx, dia = [], None
 for r in range(2, ws.max_row + 1):
     a = txt(ws.cell(r, 1).value)
     if not a:
@@ -181,42 +221,105 @@ for r in range(2, ws.max_row + 1):
     if m and not RE_HORA.match(a):
         dia = dia_do(m.group(1))
         continue
-    m = RE_HORA.match(a)
-    if not m or dia is None:
+    if dia is None:
         continue
-    hora = "%02d:%s" % (int(m.group(1)), m.group(2) or "00")
-    resto = " ".join(linhas(m.group(3)))
-    tipo = tipo_de(resto)
-    nomes = itens_numerados(ws.cell(r, 2).value)
-    pessoas = []
-    for k in sorted([k for k in nomes if k != "mediador"], key=int):
-        nome = nome_limpo(nomes[k])
-        if nome:
-            pessoas.append({"nome": nome, "papel": "palestrante"})
-    if nomes.get("mediador"):
-        pessoas.append({"nome": nome_limpo(nomes["mediador"]), "papel": "mediador"})
     local = txt(ws.cell(r, 6).value)
     local5 = txt(ws5.cell(r, 3).value) if ws5 else ""
     if local5 and (not local or sem_acento(local) in ("sala", "auditorio")):
         local = local5
-    local = local_limpo(local)
-    nota = ""
+    item = linha_programa(r, dia, a, ws.cell(r, 2).value, local)
+    if not item:
+        continue
     if ws5:
         alt = [nome_limpo(v) for k, v in itens_numerados(ws5.cell(r, 2).value).items() if k != "mediador" and nome_limpo(v)]
-        cur = [p["nome"] for p in pessoas if p["papel"] == "palestrante"]
+        cur = [p["nome"] for p in item["pessoas"] if p["papel"] == "palestrante"]
         if alt and not mesmas_pessoas(alt, cur):
-            nota = "Outra versão da planilha lista: " + ", ".join(alt) + "."
-    programacao.append({
-        "id": "a%02d" % r,
-        "dia": dia,
-        "hora": hora,
-        "tipo": tipo,
-        "titulo": titulo_limpo(resto),
-        "local": local,
-        "pessoas": pessoas,
-        "subtemas": [],
-        "nota": nota,
-    })
+            item["nota"] = "Outra versão da planilha lista: " + ", ".join(alt) + "."
+    programacao_xlsx.append(item)
+
+
+# Programação do Word (tabela Palestras / Palestrante / LOCAL), quando existe
+W = "{http://schemas.openxmlformats.org/wordprocessingml/2006/main}"
+
+
+def texto_docx(el):
+    """Texto de um parágrafo/célula do Word, com quebras de linha (w:br) e parágrafos como "\\n"."""
+    partes = []
+    for p in el.iter(W + "p"):
+        s = ""
+        for n in p.iter():
+            if n.tag == W + "t":
+                s += n.text or ""
+            elif n.tag in (W + "br", W + "cr"):
+                s += "\n"
+            elif n.tag == W + "tab":
+                s += " "
+        partes.append(s)
+    return "\n".join(partes)
+
+
+def ler_programacao_docx(caminho):
+    root = ET.fromstring(zipfile.ZipFile(caminho).read("word/document.xml"))
+    itens, dia, ordem = [], None, 0
+    for tr in root.iter(W + "tr"):
+        cels = [texto_docx(tc) for tc in tr.findall(W + "tc")]
+        if not cels:
+            continue
+        a = " ".join(linhas(cels[0]))
+        m = re.search(r"(\d)º\s*DIA", a, re.I)
+        if m and not RE_HORA.match(a):
+            dia = dia_do(m.group(1))
+            continue
+        if dia is None:
+            continue
+        ordem += 1
+        item = linha_programa(ordem, dia, cels[0], cels[1] if len(cels) > 1 else "", cels[2] if len(cels) > 2 else "")
+        if item:
+            itens.append(item)
+    return itens
+
+
+def complemento(nome_doc, candidatos):
+    """Acrescenta ao nome do Word a especialidade/instituição que a planilha traz:
+    "Ernesto Novaes" + "Ernesto (CER Leblon)" -> "Ernesto Novaes (CER Leblon)"."""
+    if "(" in nome_doc:
+        return nome_doc
+    for c in candidatos:
+        if not (palavras(nome_doc) & palavras(c)):
+            continue
+        mm = re.search(r"\((.+)\)\s*$", c)
+        if mm:
+            return nome_doc + " (" + mm.group(1).strip() + ")"
+        mm = re.match(r"^(.+?)\s+-\s+(.+)$", c)
+        if mm and len(mm.group(2).strip()) <= 20:
+            return nome_doc + " (" + mm.group(2).strip() + ")"
+        return nome_doc
+    return nome_doc
+
+
+fonte_programacao = "planilha (aba Cronograma)"
+if os.path.isfile(DOCX):
+    programacao = ler_programacao_docx(DOCX)
+    fonte_programacao = os.path.basename(DOCX)
+    # complementa os nomes com o que a planilha sabe (especialidade, unidade)
+    for a in programacao:
+        iguais = [x for x in programacao_xlsx if x["dia"] == a["dia"] and x["hora"] == a["hora"] and x["tipo"] == a["tipo"]]
+        cand = [p["nome"] for x in iguais for p in x["pessoas"]]
+        for p in a["pessoas"]:
+            p["base"] = p["nome"]
+            p["nome"] = complemento(p["nome"], cand)
+    # se a planilha der complementos diferentes para a mesma pessoa (ex.: duas unidades), fica só o nome
+    por_nome = {}
+    for a in programacao:
+        for p in a["pessoas"]:
+            por_nome.setdefault(p["base"], set()).add(p["nome"])
+    for a in programacao:
+        for p in a["pessoas"]:
+            if len(por_nome[p["base"]]) > 1:
+                p["nome"] = p["base"]
+            del p["base"]
+else:
+    programacao = programacao_xlsx
 
 # Falas de cada mesa: casa pelo título; se não casar, pela ordem das mesas no dia
 for d in sorted({a["dia"] for a in programacao}):
@@ -283,6 +386,7 @@ for r in range(3, ws.max_row + 1):
 dados = {
     "geradoEm": datetime.datetime.now().strftime("%d/%m/%Y %H:%M"),
     "planilha": os.path.basename(ARQ),
+    "fonteProgramacao": fonte_programacao,
     "evento": {
         "nome": "1º Simpósio de Urgência e Emergência",
         "orgao": "SMS-Rio · SUBHUE",
@@ -304,5 +408,6 @@ with open(SAIDA, "w", encoding="utf-8") as f:
     f.write(";\n")
 
 print("dados.js gerado:", SAIDA)
+print(" programação de:", fonte_programacao)
 print(" programação:", len(programacao), "| mesas com falas:", sum(1 for a in programacao if a["subtemas"]),
       "| locais:", locais, "| escala:", len(escala), "| trabalhos:", len(trabalhos))

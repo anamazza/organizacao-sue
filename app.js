@@ -7,7 +7,7 @@
    ===================================================================== */
 "use strict";
 
-var APP_VER = "01/12/2026";
+var APP_VER = "01/12/2026 · 2";
 var D = window.DADOS || {};
 var DIAS = (D.evento && D.evento.dias) || ["2026-12-03", "2026-12-04"];
 var LOCAIS = D.locais || [];
@@ -177,7 +177,7 @@ function renderHoje() {
   h += '</div>';
   var iOS = /iphone|ipad|ipod/i.test(navigator.userAgent) && !window.navigator.standalone;
   if (iOS) h += '<div class="aviso info">Para instalar no iPhone: toque em <b>Compartilhar</b> (ícone com a seta) e depois em <b>Adicionar à Tela de Início</b>.</div>';
-  h += '<p class="rodape">Programação conforme a planilha da organização, importada em ' + esc(D.geradoEm) + '. Horários e salas podem mudar: na dúvida, confirme com a coordenação.<br>Guia versão ' + APP_VER + '.</p>';
+  h += '<p class="rodape">Programação conforme ' + (D.fonteProgramacao && /\.docx$/i.test(D.fonteProgramacao) ? 'o documento "Programação simpósio"' : 'a planilha') + ' da organização, importada em ' + esc(D.geradoEm) + '. Horários e salas podem mudar: na dúvida, confirme com a coordenação.<br>Guia versão ' + APP_VER + '.</p>';
   el.innerHTML = h;
   ligarGo(el);
   el.querySelectorAll("[data-diah]").forEach(function (b) { b.addEventListener("click", function () { ui.diaH = b.dataset.diah; save(); render(); }); });

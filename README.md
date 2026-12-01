@@ -35,10 +35,13 @@ Início"). Depois de instalado funciona sem internet.
 | `qr-org-sue.png` | QR code do endereço do app, para mandar no grupo da comissão |
 | `planilha/` | cópia local da planilha; fica fora do repositório (`.gitignore`) porque tem e-mails |
 
-## Atualizar os dados a partir da planilha
+## Atualizar os dados a partir da planilha e do Word
 
 1. Baixe a planilha do Drive como `.xlsx` e salve em `planilha/plano de acao.xlsx`
    (a planilha é um arquivo Excel no Drive: *Arquivo → Fazer download → Microsoft Excel*).
+   Se houver uma versão nova do Word "Programação simposio.docx" (a tabela Palestras /
+   Palestrante / LOCAL), salve-a em `planilha/programacao.docx`: quando esse arquivo existe, a
+   programação vem dele, e a planilha entra só com as falas das mesas, a escala e os trabalhos.
 2. Na pasta do projeto, rode:
 
    ```powershell
@@ -57,8 +60,11 @@ O importador precisa do Python 3 com `openpyxl` (`pip install openpyxl`); os íc
 
 ### Como o importador lê a planilha
 
-- Na aba *Cronograma*, cada linha que começa com hora vira uma atividade. O tipo (mesa-redonda,
-  palestra, oficina) vem do texto. Células com vários nomes no formato
+- No Word (ou na aba *Cronograma*), cada linha que começa com hora vira uma atividade. O tipo
+  (mesa-redonda, palestra, oficina) vem do texto. Quando a programação vem do Word, o importador
+  completa cada nome com a especialidade ou unidade que a planilha traz para a mesma atividade
+  (ex.: "Rodrigo Vaz (Cirurgião Geral)"); se a planilha der complementos diferentes para a mesma
+  pessoa, fica só o nome. Células com vários nomes no formato
   `1- Fulano // 2- Beltrana // Mediador (a): Ciclana` viram a lista de quem está no palco; linhas
   sem número também contam como uma pessoa por linha.
 - "Especialidade - Nome" (ex.: `Cirurgião Geral - Rodrigo Vaz`) vira "Nome (Especialidade)".
