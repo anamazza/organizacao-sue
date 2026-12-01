@@ -1,7 +1,7 @@
 {
-  "name": "Organização · 1º Simpósio de Urgência e Emergência",
-  "short_name": "Org SUE",
-  "description": "App da comissão organizadora do 1º Simpósio de Urgência e Emergência (SMS-Rio/SUBHUE): plano de ação, programação, palestrantes, trabalhos e escala.",
+  "name": "Guia da comissão · 1º Simpósio de Urgência e Emergência",
+  "short_name": "Guia SUE",
+  "description": "Guia da comissão organizadora do 1º Simpósio de Urgência e Emergência (SMS-Rio/SUBHUE): programação por hora e local, quem está no palco, trabalhos aprovados e escala da equipe.",
   "lang": "pt-BR",
   "start_url": "./index.html",
   "scope": "./",

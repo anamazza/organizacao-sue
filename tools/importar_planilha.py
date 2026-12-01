@@ -1,20 +1,20 @@
 # -*- coding: utf-8 -*-
-"""Lê a planilha "plano de ação.xlsx" da organização e gera data/dados.js para o app.
+"""Lê a planilha "plano de ação.xlsx" da organização e gera data/dados.js para o guia do evento.
 
 Uso (na pasta do projeto):
     python -I -X utf8 tools/importar_planilha.py                # usa planilha/plano de acao.xlsx
     python -I -X utf8 tools/importar_planilha.py caminho.xlsx   # outro arquivo
-    python -I -X utf8 tools/importar_planilha.py --com-emails   # inclui e-mails (só para repositório privado)
 
-Por padrão os e-mails dos convidados e autores NÃO entram em dados.js, porque o
-repositório é público. Só fica registrado se o e-mail já foi enviado ("ok").
+Só entram no app as informações de orientação durante o evento: programação (hora, local,
+quem está no palco, falas de cada mesa), trabalhos aprovados com o dia de apresentação e a
+escala da equipe. Controles internos da organização (convites, e-mails, bios, cobrança de
+pôster, plano de ação) ficam só na planilha.
 """
-import sys, os, re, json, datetime
+import sys, os, re, json, datetime, unicodedata
 import openpyxl
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 args = [a for a in sys.argv[1:] if not a.startswith("--")]
-COM_EMAILS = "--com-emails" in sys.argv
 ARQ = args[0] if args else os.path.join(ROOT, "planilha", "plano de acao.xlsx")
 SAIDA = os.path.join(ROOT, "data", "dados.js")
 
@@ -66,8 +66,12 @@ def itens_numerados(v):
     return out
 
 
+def sem_acento(s):
+    return "".join(c for c in unicodedata.normalize("NFD", s) if unicodedata.category(c) != "Mn").lower()
+
+
 def palavras(n):
-    return {w.lower().strip("(),.") for w in re.split(r"[\s\-–/]+", n) if len(w.strip("(),.")) > 2}
+    return {sem_acento(w).strip("(),.:") for w in re.split(r"[\s\-–/]+", n) if len(w.strip("(),.:")) > 3}
 
 
 def mesmas_pessoas(a, b):
@@ -77,45 +81,19 @@ def mesmas_pessoas(a, b):
     return all(any(palavras(x) & palavras(y) for y in b) for x in a)
 
 
-def marca(s):
-    """Normaliza um campo de controle: "ok", "sim", "s", "feito" -> "ok"; vazio -> ""; resto -> texto."""
-    s = txt(s)
-    if not s:
-        return ""
-    b = s.lower().strip(" .")
-    if b in ("ok", "sim", "s", "feito", "yes", "x", "enviado") or b.startswith("ok"):
-        return "ok"
-    return s
-
-
-def eh_email(s):
-    return bool(re.search(r"[\w.+-]+@[\w-]+\.[\w.-]+", s or ""))
-
-
-def limpa_email(s):
-    """Campo "Email do convidado": devolve "ok" se há e-mail ou marca; o endereço só com --com-emails."""
-    s = txt(s)
-    if not s:
-        return ""
-    if eh_email(s):
-        return s if COM_EMAILS else "ok"
-    return marca(s)
-
-
-def data_iso(s):
-    m = re.search(r"(\d{1,2})/(\d{1,2})/(\d{4})", txt(s))
-    if not m:
-        return None
-    d, mth, y = int(m.group(1)), int(m.group(2)), int(m.group(3))
-    try:
-        return datetime.date(y, mth, d).isoformat()
-    except ValueError:
-        return None
+ESPECIALIDADES = ("cirurgiao geral", "neurocirurgiao", "ortopedista", "buco", "medico sala vermelha",
+                  "enfermeira", "enfermeiro", "fisioterapeuta", "psicologa", "psicologo", "psiquiatra", "medico", "medica")
 
 
 def nome_limpo(s):
-    s = re.sub(r"^\s*(Dr\.?a?|Dra\.?)\s+", "", txt(s), flags=re.I)
-    return s.strip(" -–.")
+    """Tira "Dr./Dra." e põe a especialidade depois do nome: "Cirurgião Geral - Rodrigo Vaz" -> "Rodrigo Vaz (Cirurgião Geral)"."""
+    s = re.sub(r"^\s*(Dr\.?a?|Dra\.?)\s+", "", txt(s), flags=re.I).strip(" -–.")
+    m = re.match(r"^(.+?)\s+-\s+(.+)$", s)
+    if m and sem_acento(m.group(1).strip()) in ESPECIALIDADES:
+        esp, resto = m.group(1).strip(), m.group(2).strip()
+        mm = re.match(r"^(.*?)\s*\((.*)\)$", resto)
+        s = (mm.group(1) + " (" + esp + " · " + mm.group(2) + ")") if mm else resto + " (" + esp + ")"
+    return re.sub(r"\(\s+", "(", s)
 
 
 def dia_do(n):
@@ -123,36 +101,12 @@ def dia_do(n):
     return "2026-12-%02d" % (2 + int(n))
 
 
-# ------------------------------------------------------------------ Plano de ação
-ws = aba("Plano de ação")
-plano, comissoes = [], []
-for r in range(5, ws.max_row + 1):
-    com, tarefa = txt(ws.cell(r, 1).value), txt(ws.cell(r, 2).value)
-    if not tarefa:
-        continue
-    if com not in comissoes:
-        comissoes.append(com)
-    prazo = txt(ws.cell(r, 4).value)
-    plano.append({
-        "id": "p%02d" % r,
-        "comissao": com,
-        "tarefa": tarefa,
-        "responsavel": txt(ws.cell(r, 3).value),
-        "prazo": prazo,
-        "prazoISO": data_iso(prazo),
-        "status": txt(ws.cell(r, 5).value) or "Não iniciado",
-        "obs": txt(ws.cell(r, 6).value),
-    })
-
-# ------------------------------------------------------------------ Tema e palestrante
+# ------------------------------------------------------------------ Mesas (falas de cada mesa-redonda)
 ws = aba("Tema e palestrante")
-convites, mesas, eixos = [], [], []
-secao = "eixos"
-dia_mesa = None
+mesas = []
+secao, dia_mesa = "eixos", None
 for r in range(5, ws.max_row + 1):
     a = txt(ws.cell(r, 1).value)
-    if not a and not txt(ws.cell(r, 2).value) and not txt(ws.cell(r, 4).value):
-        continue
     if re.match(r"^Mesa Redonda", a, re.I):
         secao = "mesas"
         continue
@@ -160,50 +114,15 @@ for r in range(5, ws.max_row + 1):
     if m:
         dia_mesa = dia_do(m.group(1))
         continue
+    if secao != "mesas" or not a:
+        continue
     nomes = itens_numerados(ws.cell(r, 4).value)
-    whats = itens_numerados(ws.cell(r, 5).value)
-    mails = itens_numerados(ws.cell(r, 6).value)
-    chaves = [k for k in nomes if k != "mediador"]
-    um = len(chaves) == 1
-    pessoas = []
-    for k in sorted(chaves, key=int):
-        nome = nome_limpo(nomes[k])
-        if not nome:
-            continue
-        pessoas.append({
-            "nome": nome,
-            "whats": marca(whats.get(k, whats.get("1", "") if um else "")),
-            "email": limpa_email(mails.get(k, mails.get("1", "") if um else "")),
-        })
-    if secao == "eixos":
-        eixo = a
-        tema = txt(ws.cell(r, 2).value)
-        if not tema and not pessoas:
-            continue
-        if eixo and eixo not in eixos:
-            eixos.append(eixo)
-        convites.append({
-            "id": "c%02d" % r,
-            "eixo": eixo,
-            "tema": txt(ws.cell(r, 2).value),
-            "perfil": txt(ws.cell(r, 3).value),
-            "pessoas": pessoas,
-            "confirmado": txt(ws.cell(r, 8).value),
-            "mediador": nome_limpo(nomes.get("mediador", "")),
-        })
-    else:
-        if not a:
-            continue
-        mesas.append({
-            "id": "m%02d" % r,
-            "dia": dia_mesa,
-            "titulo": a,
-            "subtemas": linhas(ws.cell(r, 2).value),
-            "perfil": txt(ws.cell(r, 3).value),
-            "pessoas": pessoas,
-            "mediador": nome_limpo(nomes.get("mediador", "") or txt(ws.cell(r, 9).value)),
-            "confirmado": txt(ws.cell(r, 8).value),
-        })
+    mesas.append({
+        "dia": dia_mesa,
+        "titulo": a,
+        "subtemas": linhas(ws.cell(r, 2).value),
+        "mediador": nome_limpo(nomes.get("mediador", "") or txt(ws.cell(r, 9).value)),
+    })
 
 # ------------------------------------------------------------------ Cronograma (+ locais da Página5)
 ws = aba("Cronograma")
@@ -228,13 +147,20 @@ def tipo_de(t):
 
 def titulo_limpo(t):
     t = re.sub(r"^\s*(Mesa[- ]redonda\s*\d*|Oficina\s+(Oficina\s+)?Pr[áa]tica|Oficina|Palestra)\s*[:–-]?\s*", "", t, flags=re.I)
-    return t.strip(" -–:\"”“.")
+    t = t.strip(" -–:\"”“.")
+    # "SITUAÇÕES DIFÍCEIS..." em caixa alta vira Título normal
+    if len(t) > 12 and t == t.upper():
+        t = t.capitalize()
+    return t
+
+
+ORDEM_LOCAIS = ["Auditório", "Sala 1", "Sala 2", "Sala 3", "Sala de Simulação (sala 2)"]
 
 
 def local_limpo(local):
     local = re.sub(r"\s+", " ", local).strip()
-    b = local.lower()
-    if b in ("auditorio", "auditório"):
+    b = sem_acento(local)
+    if b in ("auditorio",):
         return "Auditório"
     if b == "sala":
         return "Sala"
@@ -262,32 +188,16 @@ for r in range(2, ws.max_row + 1):
     resto = " ".join(linhas(m.group(3)))
     tipo = tipo_de(resto)
     nomes = itens_numerados(ws.cell(r, 2).value)
-    mail = itens_numerados(ws.cell(r, 3).value)
-    bio_env = itens_numerados(ws.cell(r, 4).value)
-    bio_rec = itens_numerados(ws.cell(r, 5).value)
     pessoas = []
-    chaves = [k for k in nomes if k != "mediador"]
-    um = len(chaves) == 1
-    for k in sorted(chaves, key=int):
+    for k in sorted([k for k in nomes if k != "mediador"], key=int):
         nome = nome_limpo(nomes[k])
-        if not nome:
-            continue
-        pessoas.append({
-            "nome": nome, "papel": "palestrante",
-            "email": marca(mail.get(k, mail.get("1", "") if um else "")),
-            "bioEnviado": marca(bio_env.get(k, bio_env.get("1", "") if um else "")),
-            "bioRecebido": marca(bio_rec.get(k, bio_rec.get("1", "") if um else "")),
-        })
+        if nome:
+            pessoas.append({"nome": nome, "papel": "palestrante"})
     if nomes.get("mediador"):
-        pessoas.append({
-            "nome": nome_limpo(nomes["mediador"]), "papel": "mediador",
-            "email": marca(mail.get("mediador", "")),
-            "bioEnviado": marca(bio_env.get("mediador", "")),
-            "bioRecebido": marca(bio_rec.get("mediador", "")),
-        })
+        pessoas.append({"nome": nome_limpo(nomes["mediador"]), "papel": "mediador"})
     local = txt(ws.cell(r, 6).value)
     local5 = txt(ws5.cell(r, 3).value) if ws5 else ""
-    if local5 and (not local or local.lower().strip() in ("sala", "auditorio", "auditório")):
+    if local5 and (not local or sem_acento(local) in ("sala", "auditorio")):
         local = local5
     local = local_limpo(local)
     nota = ""
@@ -295,7 +205,7 @@ for r in range(2, ws.max_row + 1):
         alt = [nome_limpo(v) for k, v in itens_numerados(ws5.cell(r, 2).value).items() if k != "mediador" and nome_limpo(v)]
         cur = [p["nome"] for p in pessoas if p["papel"] == "palestrante"]
         if alt and not mesmas_pessoas(alt, cur):
-            nota = "A aba Página5 lista outros nomes: " + ", ".join(alt) + "."
+            nota = "Outra versão da planilha lista: " + ", ".join(alt) + "."
     programacao.append({
         "id": "a%02d" % r,
         "dia": dia,
@@ -304,8 +214,32 @@ for r in range(2, ws.max_row + 1):
         "titulo": titulo_limpo(resto),
         "local": local,
         "pessoas": pessoas,
+        "subtemas": [],
         "nota": nota,
     })
+
+# Falas de cada mesa: casa pelo título; se não casar, pela ordem das mesas no dia
+for d in sorted({a["dia"] for a in programacao}):
+    prog_mesas = [a for a in programacao if a["dia"] == d and a["tipo"] == "mesa"]
+    sheet_mesas = [m for m in mesas if m["dia"] == d]
+    usadas = set()
+    for i, a in enumerate(prog_mesas):
+        achou = None
+        for j, m in enumerate(sheet_mesas):
+            if j not in usadas and len(palavras(a["titulo"]) & palavras(m["titulo"])) >= 2:
+                achou = j
+                break
+        if achou is None and i < len(sheet_mesas) and i not in usadas:
+            achou = i
+        if achou is None:
+            continue
+        usadas.add(achou)
+        a["subtemas"] = sheet_mesas[achou]["subtemas"]
+        if sheet_mesas[achou]["mediador"] and not any(p["papel"] == "mediador" for p in a["pessoas"]):
+            a["pessoas"].append({"nome": sheet_mesas[achou]["mediador"], "papel": "mediador"})
+
+locais = [l for l in ORDEM_LOCAIS if any(a["local"] == l for a in programacao)]
+locais += sorted({a["local"] for a in programacao if a["local"] and a["local"] not in locais})
 
 # ------------------------------------------------------------------ Escala
 ws = aba("Escala")
@@ -318,7 +252,7 @@ for r in range(2, ws.max_row + 1):
     if m:
         dia = dia_do(m.group(1))
         continue
-    equipe = [e.strip() for e in re.split(r"\s*\+\s*", txt(ws.cell(r, 3).value)) if e.strip()]
+    equipe = [re.sub(r"\s*\(\s*subhue\s*\)", " (SUBHUE)", e.strip(), flags=re.I) for e in re.split(r"\s*\+\s*", txt(ws.cell(r, 3).value)) if e.strip()]
     turno = txt(ws.cell(r, 2).value).replace(" as ", " às ")
     area = {"direncionamento": "Direcionamento"}.get(a.lower(), a)
     escala.append({"dia": dia, "area": area, "turno": turno, "equipe": equipe})
@@ -330,56 +264,25 @@ for r in range(3, ws.max_row + 1):
     titulo = " ".join(linhas(ws.cell(r, 1).value))
     if not titulo:
         continue
-    autores = linhas(ws.cell(r, 2).value)
     d = ws.cell(r, 4).value
     if isinstance(d, datetime.datetime):
         dia_apr = d.date().isoformat()
     elif isinstance(d, datetime.date):
         dia_apr = d.isoformat()
     else:
-        dia_apr = data_iso(d)
-    email = txt(ws.cell(r, 5).value)
+        mm = re.search(r"(\d{1,2})/(\d{1,2})/(\d{4})", txt(d))
+        dia_apr = "%s-%02d-%02d" % (mm.group(3), int(mm.group(2)), int(mm.group(1))) if mm else None
     trabalhos.append({
         "id": "t%02d" % r,
         "titulo": titulo,
-        "autores": autores,
-        "tipo": txt(ws.cell(r, 3).value) or "",
+        "autores": linhas(ws.cell(r, 2).value),
+        "tipo": txt(ws.cell(r, 3).value),
         "dia": dia_apr,
-        "email": email if COM_EMAILS else ("ok" if email else ""),
-        "cobrancaPoster": marca(ws.cell(r, 6).value),
-        "posterRecebido": marca(ws.cell(r, 7).value),
     })
-
-# ------------------------------------------------------------------ Apresentações das palestras
-ws = aba("Apresentação  Palestras")
-apresentacoes = []
-for r in range(3, ws.max_row + 1):
-    titulo = " ".join(linhas(ws.cell(r, 1).value))
-    if not titulo or re.match(r"^Sala de simula", titulo, re.I) or re.match(r"^\d{2} de ", titulo, re.I) or RE_HORA.match(titulo):
-        continue
-    nomes = itens_numerados(ws.cell(r, 2).value)
-    em = itens_numerados(ws.cell(r, 3).value)
-    wa = itens_numerados(ws.cell(r, 4).value)
-    rec = itens_numerados(ws.cell(r, 5).value)
-    pessoas = []
-    chaves = [k for k in nomes if k != "mediador"]
-    um = len(chaves) == 1
-    for k in sorted(chaves, key=int):
-        nome = nome_limpo(nomes[k])
-        if not nome:
-            continue
-        pessoas.append({
-            "nome": nome,
-            "pedidoEmail": marca(em.get(k, em.get("1", "") if um else "")),
-            "pedidoWhats": marca(wa.get(k, wa.get("1", "") if um else "")),
-            "recebida": marca(rec.get(k, rec.get("1", "") if um else "")),
-        })
-    apresentacoes.append({"id": "s%02d" % r, "titulo": titulo, "pessoas": pessoas})
 
 dados = {
     "geradoEm": datetime.datetime.now().strftime("%d/%m/%Y %H:%M"),
     "planilha": os.path.basename(ARQ),
-    "comEmails": COM_EMAILS,
     "evento": {
         "nome": "1º Simpósio de Urgência e Emergência",
         "orgao": "SMS-Rio · SUBHUE",
@@ -387,15 +290,10 @@ dados = {
         "local": "UNIGRANRIO · Campus Barra da Tijuca",
         "site": "https://diid.subhue.org/static-html/congresso-sue/",
     },
-    "comissoes": comissoes,
-    "eixos": eixos,
-    "plano": plano,
-    "convites": convites,
-    "mesas": mesas,
+    "locais": locais,
     "programacao": programacao,
     "escala": escala,
     "trabalhos": trabalhos,
-    "apresentacoes": apresentacoes,
 }
 
 os.makedirs(os.path.dirname(SAIDA), exist_ok=True)
@@ -406,6 +304,5 @@ with open(SAIDA, "w", encoding="utf-8") as f:
     f.write(";\n")
 
 print("dados.js gerado:", SAIDA)
-print(" plano:", len(plano), "| convites:", len(convites), "| mesas:", len(mesas), "| programação:", len(programacao),
-      "| escala:", len(escala), "| trabalhos:", len(trabalhos), "| apresentações:", len(apresentacoes),
-      "| e-mails:", "incluídos" if COM_EMAILS else "omitidos")
+print(" programação:", len(programacao), "| mesas com falas:", sum(1 for a in programacao if a["subtemas"]),
+      "| locais:", locais, "| escala:", len(escala), "| trabalhos:", len(trabalhos))
