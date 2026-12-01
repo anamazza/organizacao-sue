@@ -53,9 +53,9 @@ qr2 = qr.resize((cw - 80, cw - 80), Image.NEAREST)
 img.paste(qr2, (cx - qr2.width // 2, cy + 40))
 
 # anel do logo no centro do QR (correção H aguenta)
-anel = Image.open(os.path.join(ROOT, "icons", "icon-maskable-512.png")).convert("RGBA").resize((130, 130), Image.LANCZOS)
-d.rounded_rectangle((cx - 75, cy + cw // 2 - 75, cx + 75, cy + cw // 2 + 75), radius=28, fill="white")
-img.paste(anel, (cx - 65, cy + cw // 2 - 65), anel)
+anel = Image.open(os.path.join(ROOT, "icons", "favicon.png")).convert("RGBA").resize((110, 110), Image.LANCZOS)
+d.rounded_rectangle((cx - 75, cy + cw // 2 - 75, cx + 75, cy + cw // 2 + 75), radius=28, fill=NAVY)
+img.paste(anel, (cx - 55, cy + cw // 2 - 55), anel)
 
 y = cy + cw + 50
 d.text((cx, y), "Aponte a câmera do celular para o código", font=fonte(True, 36), fill=TINTA, anchor="ma")

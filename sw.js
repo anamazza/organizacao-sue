@@ -1,5 +1,5 @@
-/* Organização SUE — service worker gerado por tools/build_sw.py. Versão 5490004b1f */
-var CACHE = "org-sue-5490004b1f";
+/* Organização SUE — service worker gerado por tools/build_sw.py. Versão d3d3df87ef */
+var CACHE = "org-sue-d3d3df87ef";
 var ARQUIVOS = [
  "index.html",
  "styles.css",
@@ -7,6 +7,7 @@ var ARQUIVOS = [
  "manifest.json",
  "data/dados.js",
  "icons/apple-touch-icon.png",
+ "icons/favicon.png",
  "icons/icon-192.png",
  "icons/icon-512.png",
  "icons/icon-maskable-512.png",

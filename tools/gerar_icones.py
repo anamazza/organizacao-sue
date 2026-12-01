@@ -1,5 +1,11 @@
 # -*- coding: utf-8 -*-
-"""Gera os ícones do app (icons/) a partir do anel do logo do simpósio: azul -> vermelho.
+"""Gera os ícones do app (icons/): o logo compacto branco do simpósio sobre o azul da marca.
+
+- icon-192.png, icon-512.png: ícone normal (logo ocupando quase toda a largura)
+- icon-maskable-512.png: versão para Android com área segura (logo menor, fundo até a borda)
+- apple-touch-icon.png: iPhone (180 px, cantos arredondados pelo próprio iOS)
+- favicon.png: anel do logo, para a aba do navegador (tamanho pequeno)
+
 Uso: python tools/gerar_icones.py
 """
 import os
@@ -8,7 +14,20 @@ from PIL import Image, ImageDraw
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 OUT = os.path.join(ROOT, "icons")
 os.makedirs(OUT, exist_ok=True)
-AZUL, VERM, NAVY = (0, 120, 160), (136, 10, 18), (27, 31, 42)
+AZUL_MARCA = (28, 58, 92)      # azul do "logo compacto branco fundo azul" da equipe de design
+AZUL, VERM = (0, 120, 160), (136, 10, 18)
+LOGO = os.path.join(ROOT, "assets", "logo-branco.png")
+
+
+def icone(size, largura_logo, fundo=AZUL_MARCA):
+    img = Image.new("RGBA", (size, size), fundo + (255,))
+    logo = Image.open(LOGO).convert("RGBA")
+    logo = logo.crop(logo.getbbox())
+    w = int(size * largura_logo)
+    h = int(logo.height * w / logo.width)
+    logo = logo.resize((w, h), Image.LANCZOS)
+    img.paste(logo, ((size - w) // 2, (size - h) // 2), logo)
+    return img
 
 
 def gradiente(size):
@@ -19,15 +38,12 @@ def gradiente(size):
     return g.resize((size, size))
 
 
-def anel(size, fundo=None, margem=0.0):
-    """Anel externo com gradiente, faixa branca e disco interno com gradiente (como o favicon do site)."""
-    S = size * 4  # desenha grande e reduz, para suavizar as bordas
+def anel(size):
+    """Anel do logo (o "O" de Simpósio): usado só como favicon."""
+    S = size * 4
     img = Image.new("RGBA", (S, S), (0, 0, 0, 0))
-    if fundo:
-        ImageDraw.Draw(img).rounded_rectangle((0, 0, S - 1, S - 1), radius=int(S * 0.22), fill=fundo + (255,))
     grad = gradiente(S).convert("RGBA")
-    c = S / 2
-    R = S / 2 * (1 - margem)
+    c, R = S / 2, S / 2
 
     def disco(raio):
         m = Image.new("L", (S, S), 0)
@@ -44,8 +60,9 @@ def anel(size, fundo=None, margem=0.0):
     return img.resize((size, size), Image.LANCZOS)
 
 
-anel(192).save(os.path.join(OUT, "icon-192.png"))
-anel(512).save(os.path.join(OUT, "icon-512.png"))
-anel(512, fundo=NAVY, margem=0.30).save(os.path.join(OUT, "icon-maskable-512.png"))
-anel(180, fundo=NAVY, margem=0.22).save(os.path.join(OUT, "apple-touch-icon.png"))
+icone(512, 0.88).save(os.path.join(OUT, "icon-512.png"))
+icone(192, 0.88).save(os.path.join(OUT, "icon-192.png"))
+icone(512, 0.70).save(os.path.join(OUT, "icon-maskable-512.png"))
+icone(180, 0.88).save(os.path.join(OUT, "apple-touch-icon.png"))
+anel(128).save(os.path.join(OUT, "favicon.png"))
 print("ícones gerados em", OUT)
