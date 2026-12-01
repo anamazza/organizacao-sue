@@ -1,0 +1,8 @@
+# A planilha original tem e-mails dos convidados: fica só no computador, fora do repositório público.
+planilha/
+_ref/
+.claude/
+__pycache__/
+*.pyc
+.DS_Store
+Thumbs.db

@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Organização · 1º Simpósio de Urgência e Emergência</title>
+<meta name="description" content="App da comissão organizadora do 1º Simpósio de Urgência e Emergência (SMS-Rio/SUBHUE): plano de ação, programação, palestrantes, trabalhos e escala.">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#1B1F2A">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Org SUE">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@600;700;800&family=Source+Sans+3:ital,wght@0,400;0,600;0,700;1,400&display=swap">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<header class="topo">
+  <div class="wrap topo__inner">
+    <img class="topo__logo" src="assets/logo-branco.png" alt="1º Simpósio de Urgência e Emergência" width="1039" height="570">
+    <div class="topo__titulo">
+      <b>Organização</b>
+      <small>Comissão organizadora · 3 e 4 de dezembro</small>
+    </div>
+    <div class="sp"></div>
+    <span class="pill num" id="hdDias" title="dias para o simpósio"></span>
+    <button class="iconbtn" id="btnShare" type="button" title="Compartilhar pendências" aria-label="Compartilhar pendências">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4"/></svg>
+    </button>
+  </div>
+</header>
+
+<main class="wrap">
+  <section class="scr on" id="scr-hoje" aria-label="Hoje"></section>
+  <section class="scr" id="scr-prog" aria-label="Programação"></section>
+  <section class="scr" id="scr-plano" aria-label="Plano de ação"></section>
+  <section class="scr" id="scr-pal" aria-label="Palestrantes"></section>
+  <section class="scr" id="scr-trab" aria-label="Trabalhos"></section>
+  <section class="scr" id="scr-esc" aria-label="Escala"></section>
+</main>
+
+<nav class="tab" aria-label="Navegação"><div class="wrap">
+  <button class="on" data-s="hoje" type="button" aria-label="Hoje"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5"/><path d="M5.5 9.5V21h13V9.5"/></svg>Hoje</button>
+  <button data-s="prog" type="button" aria-label="Programação"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>Programação</button>
+  <button data-s="plano" type="button" aria-label="Plano de ação"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 11l2 2 4-4"/><rect x="4" y="4" width="16" height="16" rx="2"/></svg>Plano</button>
+  <button data-s="pal" type="button" aria-label="Palestrantes"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a4 4 0 0 1 4 4v3a4 4 0 0 1-8 0V7a4 4 0 0 1 4-4z"/><path d="M19 11a7 7 0 0 1-14 0M12 18v3M9 21h6"/></svg>Palestrantes</button>
+  <button data-s="trab" type="button" aria-label="Trabalhos"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h9l5 5v13H6z"/><path d="M14 3v6h6M9 13h6M9 17h6"/></svg>Trabalhos</button>
+  <button data-s="esc" type="button" aria-label="Escala"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><circle cx="17" cy="9" r="2.5"/><path d="M15.5 14.5a5 5 0 0 1 6 5"/></svg>Escala</button>
+</div></nav>
+<div class="toast" id="toast" role="status"></div>
+
+<script src="data/dados.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

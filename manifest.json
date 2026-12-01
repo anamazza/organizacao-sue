@@ -1,0 +1,17 @@
+{
+  "name": "Organização · 1º Simpósio de Urgência e Emergência",
+  "short_name": "Org SUE",
+  "description": "App da comissão organizadora do 1º Simpósio de Urgência e Emergência (SMS-Rio/SUBHUE): plano de ação, programação, palestrantes, trabalhos e escala.",
+  "lang": "pt-BR",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#F5F7FA",
+  "theme_color": "#1B1F2A",
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
