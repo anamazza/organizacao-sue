@@ -89,6 +89,8 @@ raiz): **<https://anamazza.github.io/organizacao-sue/>**
 
 Para publicar uma nova versão basta `git push` na `main`.
 
+QR code do endereço, para mandar no grupo da comissão: `qr-org-sue.png` (gerado com a biblioteca `qrcode`).
+
 ## Identidade visual
 
 Mesma linguagem do site oficial (<https://diid.subhue.org/static-html/congresso-sue/>): paleta do
