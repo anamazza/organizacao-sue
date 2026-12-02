@@ -32,7 +32,8 @@ Início"). Depois de instalado funciona sem internet.
 | `tools/importar_planilha.py` | lê a planilha `.xlsx` e gera `data/dados.js` |
 | `tools/build_sw.py` | regenera o `sw.js` (rodar após qualquer mudança) |
 | `tools/gerar_icones.py` | regenera os ícones do app |
-| `qr-org-sue.png` | QR code do endereço do app, para mandar no grupo da comissão |
+| `qr-org-sue.png`, `qr-instalar.png` | QR code do endereço do app e cartaz com instruções de instalação (`tools/gerar_qr.py`) |
+| `Programacao-1-Simposio-UE.pdf` | programação dos dois dias em PDF (A4, vetorial), gerada por `tools/gerar_programacao_pdf.py` a partir de `data/dados.js` e impressa pelo Chrome; Credenciamento e Abertura oficial estão no próprio script (`EXTRAS`) |
 | `planilha/` | cópia local da planilha; fica fora do repositório (`.gitignore`) porque tem e-mails |
 
 ## Atualizar os dados a partir da planilha e do Word

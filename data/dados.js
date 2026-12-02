@@ -1,6 +1,6 @@
-/* Gerado por tools/importar_planilha.py a partir de "plano de acao.xlsx" em 01/12/2026 15:53. Não edite à mão. */
+/* Gerado por tools/importar_planilha.py a partir de "plano de acao.xlsx" em 02/12/2026 16:41. Não edite à mão. */
 window.DADOS = {
- "geradoEm": "01/12/2026 15:53",
+ "geradoEm": "02/12/2026 16:41",
  "planilha": "plano de acao.xlsx",
  "fonteProgramacao": "programacao.docx",
  "evento": {
@@ -142,7 +142,7 @@ window.DADOS = {
    "dia": "2026-12-03",
    "hora": "13:00",
    "tipo": "mesa",
-   "titulo": "Situações dificeis na sala de trauma TRAUMA: decisões críticas, cuidado integrado e desfechos assistenciais",
+   "titulo": "TRAUMA: decisões críticas, cuidado integrado e desfechos assistenciais",
    "local": "Auditório",
    "pessoas": [
     {

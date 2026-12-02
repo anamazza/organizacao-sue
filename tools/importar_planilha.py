@@ -197,12 +197,14 @@ def linha_programa(ordem, dia, texto_a, celula_nomes, local):
     if not m:
         return None
     hora = "%02d:%s" % (int(m.group(1)), m.group(2) or "00")
-    resto = " ".join(linhas(m.group(3)))
+    partes = linhas(m.group(3))
+    # célula com duas linhas ("Situações difíceis na sala de trauma" / "TRAUMA: decisões críticas..."): vale a última, que é o título completo
+    resto = partes[-1] if len(partes) > 1 and len(partes[-1].split()) >= 4 else " ".join(partes)
     return {
         "id": "a%02d" % ordem,
         "dia": dia,
         "hora": hora,
-        "tipo": tipo_de(resto),
+        "tipo": tipo_de(" ".join(partes)),
         "titulo": titulo_limpo(resto),
         "local": local_limpo(local),
         "pessoas": pessoas_de(celula_nomes),

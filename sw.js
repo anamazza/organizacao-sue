@@ -1,5 +1,5 @@
-/* Organização SUE — service worker gerado por tools/build_sw.py. Versão d3d3df87ef */
-var CACHE = "org-sue-d3d3df87ef";
+/* Organização SUE — service worker gerado por tools/build_sw.py. Versão 02ec6805c3 */
+var CACHE = "org-sue-02ec6805c3";
 var ARQUIVOS = [
  "index.html",
  "styles.css",

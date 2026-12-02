@@ -7,7 +7,7 @@
    ===================================================================== */
 "use strict";
 
-var APP_VER = "01/12/2026 · 3";
+var APP_VER = "02/12/2026";
 var D = window.DADOS || {};
 var DIAS = (D.evento && D.evento.dias) || ["2026-12-03", "2026-12-04"];
 var LOCAIS = D.locais || [];
