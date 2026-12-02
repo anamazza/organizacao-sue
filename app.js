@@ -7,7 +7,7 @@
    ===================================================================== */
 "use strict";
 
-var APP_VER = "02/12/2026 · 3";
+var APP_VER = "02/12/2026 · 4";
 var D = window.DADOS || {};
 var DIAS = (D.evento && D.evento.dias) || ["2026-12-03", "2026-12-04"];
 var LOCAIS = D.locais || [];
@@ -66,8 +66,38 @@ function toast(msg) {
 /* ---------------------------------------------------------------- pedaços de HTML */
 var PDF = "Programacao-1-Simposio-UE.pdf";
 function btnPdf() {
-  return '<a class="btn" href="' + PDF + '" download target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12M7 10l5 5 5-5"/><path d="M4 17v3h16v-3"/></svg>Baixar programação em PDF</a>';
+  return '<button class="btn" type="button" data-pdf><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12M7 10l5 5 5-5"/><path d="M4 17v3h16v-3"/></svg>Baixar programação em PDF</button>';
 }
+/* Busca o PDF (já guardado no aparelho pelo service worker) e abre a folha de compartilhar/salvar do
+   celular; no computador, baixa o arquivo. Só se nada disso der certo abre o PDF numa aba. */
+function baixarPdf() {
+  toast("Preparando o PDF…");
+  fetch(PDF).then(function (r) {
+    if (!r.ok) throw new Error("http " + r.status);
+    return r.blob();
+  }).then(function (blob) {
+    var arquivo = null;
+    try { arquivo = new File([blob], PDF, { type: "application/pdf" }); } catch (e) {}
+    if (arquivo && navigator.canShare && navigator.canShare({ files: [arquivo] })) {
+      return navigator.share({ files: [arquivo], title: "Programação · 1º Simpósio de Urgência e Emergência" }).catch(function (e) {
+        if (e && e.name === "AbortError") return; // a pessoa fechou a folha de compartilhar
+        salvarBlob(blob);
+      });
+    }
+    salvarBlob(blob);
+  }).catch(function () {
+    window.open(PDF, "_blank", "noopener");
+  });
+}
+function salvarBlob(blob) {
+  var url = URL.createObjectURL(blob);
+  var a = document.createElement("a");
+  a.href = url; a.download = PDF; a.rel = "noopener";
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(function () { URL.revokeObjectURL(url); }, 60000);
+  toast("PDF salvo na pasta de downloads.");
+}
+function ligarPdf(el) { el.querySelectorAll("[data-pdf]").forEach(function (b) { b.addEventListener("click", baixarPdf); }); }
 function iconeLocal() { return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-6-5.5-6-11a6 6 0 0 1 12 0c0 5.5-6 11-6 11z"/><circle cx="12" cy="10" r="2.2"/></svg>'; }
 function tagTipo(a) { return a.tipo === "atividade" ? "" : '<span class="tag ' + a.tipo + '">' + (TIPO[a.tipo] || a.tipo) + '</span>'; }
 function fimDe(a) { return a.fim ? minutos(a.fim) : minutos(a.hora) + (DURACAO[a.tipo] || 60); }
@@ -192,6 +222,7 @@ function renderHoje() {
   h += '<p class="rodape">Programação conforme ' + (D.fonteProgramacao && /\.docx$/i.test(D.fonteProgramacao) ? 'o documento "Programação simpósio"' : 'a planilha') + ' da organização, importada em ' + esc(D.geradoEm) + '. Horários e salas podem mudar: na dúvida, confirme com a coordenação.<br>Guia versão ' + APP_VER + '.</p>';
   el.innerHTML = h;
   ligarGo(el);
+  ligarPdf(el);
   el.querySelectorAll("[data-diah]").forEach(function (b) { b.addEventListener("click", function () { ui.diaH = b.dataset.diah; save(); render(); }); });
   var bi = $("btnInstall"); if (bi) bi.addEventListener("click", function () { deferredInstall.prompt(); deferredInstall.userChoice.then(function () { deferredInstall = null; render(); }); });
 }
@@ -226,6 +257,7 @@ function renderProg() {
     h += cartaoAtividade(a, estado);
   });
   el.innerHTML = h;
+  ligarPdf(el);
   el.querySelectorAll("[data-dia]").forEach(function (b) { b.addEventListener("click", function () { ui.dia = b.dataset.dia; save(); render(); }); });
   el.querySelectorAll("[data-local]").forEach(function (b) { b.addEventListener("click", function () { ui.local = b.dataset.local; save(); render(); }); });
   el.querySelectorAll("[data-tipo]").forEach(function (b) { b.addEventListener("click", function () { ui.tipo = b.dataset.tipo; save(); render(); }); });
