@@ -60,6 +60,7 @@ h3{font-family:var(--fonte-titulo); font-size:15px; font-weight:700; color:var(-
 .btn.p{background:var(--vermelho); border-color:var(--vermelho); color:#fff}
 .btn.p:hover{background:var(--vermelho-escuro); border-color:var(--vermelho-escuro)}
 .btn.sm{padding:6px 11px; font-size:13px}
+.btn svg{width:16px; height:16px; flex:0 0 16px}
 .flex{display:flex; gap:8px; align-items:center; flex-wrap:wrap}
 .acoes{display:flex; gap:8px; flex-wrap:wrap; margin:6px 0 14px}
 

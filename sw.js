@@ -1,11 +1,12 @@
-/* Organização SUE — service worker gerado por tools/build_sw.py. Versão 02ec6805c3 */
-var CACHE = "org-sue-02ec6805c3";
+/* Organização SUE — service worker gerado por tools/build_sw.py. Versão fdc9b1408f */
+var CACHE = "org-sue-fdc9b1408f";
 var ARQUIVOS = [
  "index.html",
  "styles.css",
  "app.js",
  "manifest.json",
  "data/dados.js",
+ "Programacao-1-Simposio-UE.pdf",
  "icons/apple-touch-icon.png",
  "icons/favicon.png",
  "icons/icon-192.png",

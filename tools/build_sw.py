@@ -5,7 +5,7 @@ Uso: python tools/build_sw.py   (rodar sempre que algum arquivo do app mudar)
 import os, hashlib, json
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-INCLUIR = ["index.html", "styles.css", "app.js", "manifest.json", "data/dados.js"]
+INCLUIR = ["index.html", "styles.css", "app.js", "manifest.json", "data/dados.js", "Programacao-1-Simposio-UE.pdf"]
 PASTAS = ["icons", "assets"]
 EXT = {".js", ".json", ".png", ".webp", ".svg", ".css", ".html"}
 

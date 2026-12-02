@@ -161,7 +161,19 @@ def titulo_limpo(t):
     return t
 
 
-ORDEM_LOCAIS = ["Auditório", "Sala 1", "Sala 2", "Sala 3", "Sala de Simulação (sala 2)"]
+ORDEM_LOCAIS = ["Recepção", "Auditório", "Sala 1", "Sala 2", "Sala 3", "Sala de Simulação (sala 2)"]
+
+# Itens que não estão no Word nem na planilha, mas estão na peça de divulgação do 1º dia.
+# "fim" é a hora em que a atividade termina (para o "agora" do app).
+EXTRAS = [
+    {"id": "x01", "dia": "2026-12-03", "hora": "09:00", "fim": "12:30", "tipo": "atividade", "titulo": "Credenciamento",
+     "local": "Recepção", "pessoas": [], "subtemas": [], "nota": ""},
+    {"id": "x02", "dia": "2026-12-03", "hora": "09:30", "fim": "10:00", "tipo": "atividade", "titulo": "Abertura oficial do evento",
+     "local": "Auditório", "subtemas": [], "nota": "",
+     "pessoas": [{"nome": "Secretário Rodrigo Prado", "papel": "palestrante"},
+                 {"nome": "Deputado Federal Daniel Soranz", "papel": "palestrante"},
+                 {"nome": "Superintendente de Urgência e Emergência Paulo Silveira", "papel": "palestrante"}]},
+]
 
 
 def local_limpo(local):
@@ -322,6 +334,7 @@ if os.path.isfile(DOCX):
             del p["base"]
 else:
     programacao = programacao_xlsx
+programacao = programacao + [dict(x) for x in EXTRAS]
 
 # Falas de cada mesa: casa pelo título; se não casar, pela ordem das mesas no dia
 for d in sorted({a["dia"] for a in programacao}):

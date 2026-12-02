@@ -16,14 +16,6 @@ PDF = os.path.join(ROOT, "Programacao-1-Simposio-UE.pdf")
 s = open(os.path.join(ROOT, "data", "dados.js"), encoding="utf-8").read()
 D = json.loads(s[s.index("{"):s.rindex(";")])
 
-# Itens que não estão no Word da programação, mas estão na peça de divulgação do 1º dia
-EXTRAS = [
-    {"dia": "2026-12-03", "hora": "09:00", "tipo": "atividade", "titulo": "Credenciamento", "local": "Recepção", "pessoas": [], "subtemas": []},
-    {"dia": "2026-12-03", "hora": "09:30", "tipo": "atividade", "titulo": "Abertura oficial do evento", "local": "Auditório",
-     "pessoas": [{"nome": "Secretário Rodrigo Prado", "papel": "palestrante"},
-                 {"nome": "Deputado Federal Daniel Soranz", "papel": "palestrante"},
-                 {"nome": "Superintendente de Urgência e Emergência Paulo Silveira", "papel": "palestrante"}], "subtemas": []},
-]
 TIPO = {"mesa": "Mesa-redonda", "palestra": "Palestra", "oficina": "Oficina prática", "atividade": ""}
 
 
@@ -48,7 +40,7 @@ def nome_curto(n):
     return re.sub(r"\s*\(.*?\)\s*$", "", n).strip()
 
 
-programacao = D["programacao"] + EXTRAS
+programacao = D["programacao"]  # já inclui Credenciamento e Abertura (EXTRAS do importador)
 dias = D["evento"]["dias"]
 
 paginas = []
@@ -77,8 +69,9 @@ for i, dia in enumerate(dias):
         '<div class="ecg"></div>'
         '<main>%s</main>'
         '<footer><div class="org">Secretaria Municipal de Saúde do Rio de Janeiro · Superintendência de Urgência e Emergência (SUBHUE)</div>'
-        '<div class="qr"><img src="../qr-org-sue.png" alt=""><span>Programação no celular<br><b>anamazza.github.io/organizacao-sue</b></span></div></footer>'
-        '</section>' % (i + 1, e(nome_dia(dia)), e(D["evento"]["nome"]), e(D["evento"]["local"]), "".join(linhas))
+        '<div class="site">%s</div></footer>'
+        '</section>' % (i + 1, e(nome_dia(dia)), e(D["evento"]["nome"]), e(D["evento"]["local"]), "".join(linhas),
+                        e(re.sub(r"^https?://", "", D["evento"]["site"]).rstrip("/")))
     )
 
 CSS = """
@@ -111,9 +104,7 @@ main { flex: 1; padding: 0 10mm; display: flex; flex-direction: column; gap: 1.1
 .pessoas .med { color: #A3660F; font-weight: 600; margin-left: 1.5mm; }
 footer { display: flex; align-items: center; justify-content: space-between; gap: 6mm; padding: 2mm 10mm 4mm; font-size: 7.3pt; color: #5E6675; }
 footer .org { font-family: "Montserrat", "Segoe UI", Arial, sans-serif; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; font-size: 6.6pt; max-width: 110mm; }
-footer .qr { display: flex; align-items: center; gap: 2mm; text-align: right; }
-footer .qr img { width: 13mm; height: 13mm; }
-footer .qr b { color: #005C7B; }
+footer .site { font-family: "Montserrat", "Segoe UI", Arial, sans-serif; font-weight: 700; font-size: 7pt; color: #005C7B; white-space: nowrap; }
 """
 
 doc = ('<!DOCTYPE html><html lang="pt-BR"><head><meta charset="utf-8"><title>Programação · %s</title>'

@@ -7,7 +7,7 @@
    ===================================================================== */
 "use strict";
 
-var APP_VER = "02/12/2026";
+var APP_VER = "02/12/2026 · 2";
 var D = window.DADOS || {};
 var DIAS = (D.evento && D.evento.dias) || ["2026-12-03", "2026-12-04"];
 var LOCAIS = D.locais || [];
@@ -63,11 +63,16 @@ function toast(msg) {
 }
 
 /* ---------------------------------------------------------------- pedaços de HTML */
+var PDF = "Programacao-1-Simposio-UE.pdf";
+function btnPdf() {
+  return '<a class="btn" href="' + PDF + '" download target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12M7 10l5 5 5-5"/><path d="M4 17v3h16v-3"/></svg>Baixar programação em PDF</a>';
+}
 function iconeLocal() { return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-6-5.5-6-11a6 6 0 0 1 12 0c0 5.5-6 11-6 11z"/><circle cx="12" cy="10" r="2.2"/></svg>'; }
-function tagTipo(a) { return '<span class="tag ' + a.tipo + '">' + (TIPO[a.tipo] || a.tipo) + '</span>'; }
+function tagTipo(a) { return a.tipo === "atividade" ? "" : '<span class="tag ' + a.tipo + '">' + (TIPO[a.tipo] || a.tipo) + '</span>'; }
+function fimDe(a) { return a.fim ? minutos(a.fim) : minutos(a.hora) + (DURACAO[a.tipo] || 60); }
 function chipLocal(a) { return a.local ? '<span class="local">' + iconeLocal() + esc(a.local) + '</span>' : ""; }
 function palco(a, compacto) {
-  if (!a.pessoas.length) return '<p class="mut"><i>Palestrante a confirmar</i></p>';
+  if (!a.pessoas.length) return a.tipo === "atividade" ? "" : '<p class="mut"><i>Palestrante a confirmar</i></p>';
   if (compacto) {
     return '<div class="quem">' + a.pessoas.map(function (p) { return '<span' + (p.papel === "mediador" ? ' class="med"' : "") + '>' + esc(p.nome) + (p.papel === "mediador" ? " (mediação)" : "") + '</span>'; }).join('<span class="sep">·</span>') + '</div>';
   }
@@ -80,7 +85,7 @@ function cartaoAtividade(a, estado) {
   h += '<div class="h num">' + a.hora + (estado === "agora-sim" ? '<small>agora</small>' : "") + '</div><div>';
   h += '<div class="cab">' + tagTipo(a) + chipLocal(a) + '</div>';
   h += '<h3>' + esc(a.titulo) + '</h3>';
-  h += '<p class="rotulo">No palco</p>' + palco(a);
+  if (a.pessoas.length || a.tipo !== "atividade") h += '<p class="rotulo">No palco</p>' + palco(a);
   if (a.subtemas.length) h += '<p class="rotulo">Falas da mesa</p><ol class="falas">' + a.subtemas.map(function (s) { return '<li>' + esc(s) + '</li>'; }).join("") + '</ol>';
   if (a.nota) h += '<div class="nota">' + esc(a.nota) + '</div>';
   h += '</div></article>';
@@ -94,7 +99,7 @@ function seletorDias(atual, attr) {
 function situacao(lista, agora) {
   var emCurso = [], proximas = [];
   lista.forEach(function (a) {
-    var m = minutos(a.hora), fim = m + (DURACAO[a.tipo] || 60);
+    var m = minutos(a.hora), fim = fimDe(a);
     if (m <= agora && agora < fim) emCurso.push(a);
     else if (m > agora) proximas.push(a);
   });
@@ -172,7 +177,7 @@ function renderHoje() {
     }
   }
 
-  h += '<div class="acoes"><a class="btn" href="' + esc(D.evento.site) + '" target="_blank" rel="noopener">Site do simpósio</a>';
+  h += '<div class="acoes">' + btnPdf() + '<a class="btn" href="' + esc(D.evento.site) + '" target="_blank" rel="noopener">Site do simpósio</a>';
   if (deferredInstall) h += '<button class="btn p" id="btnInstall">Instalar no celular</button>';
   h += '</div>';
   var iOS = /iphone|ipad|ipod/i.test(navigator.userAgent) && !window.navigator.standalone;
@@ -199,6 +204,7 @@ function renderProg() {
   var lista = PROG.filter(function (a) { return a.dia === dia && (!fLocal || a.local === fLocal) && (!fTipo || a.tipo === fTipo); });
   var agora = dEvento === dia ? agoraMin() : null;
   var h = '<h2>Programação</h2><p class="sub">Hora, local e quem está no palco em cada atividade.</p>';
+  h += '<div class="acoes" style="margin-top:0">' + btnPdf() + '</div>';
   h += seletorDias(dia, "dia");
   h += '<div class="chips"><button class="chip ' + (!fLocal ? "on" : "") + '" data-local="">Todos os locais</button>' + LOCAIS.map(function (l) { return '<button class="chip ' + (fLocal === l ? "on" : "") + '" data-local="' + esc(l) + '">' + esc(l) + '</button>'; }).join("") + '</div>';
   h += '<div class="chips"><button class="chip ' + (!fTipo ? "on" : "") + '" data-tipo="">Tudo</button>' + ["mesa", "palestra", "oficina"].map(function (t) { return '<button class="chip ' + (fTipo === t ? "on" : "") + '" data-tipo="' + t + '">' + TIPO[t] + 's</button>'; }).join("") + '</div>';
@@ -208,7 +214,7 @@ function renderProg() {
     var estado = "";
     if (sit) {
       if (sit.emCurso.indexOf(a) >= 0) estado = "agora-sim";
-      else if (minutos(a.hora) + (DURACAO[a.tipo] || 60) <= agora) estado = "pass";
+      else if (fimDe(a) <= agora) estado = "pass";
     }
     h += cartaoAtividade(a, estado);
   });
@@ -232,7 +238,7 @@ function renderLocais() {
     var sit = agora !== null ? situacao(lst, agora) : null;
     h += '<div class="card local-card"><h3>' + iconeLocal() + esc(l) + ' <span class="mut">· ' + lst[0].hora + ' às ' + lst[lst.length - 1].hora + '</span></h3>';
     lst.forEach(function (a) {
-      var cls = sit ? (sit.emCurso.indexOf(a) >= 0 ? " em-curso" : (minutos(a.hora) + (DURACAO[a.tipo] || 60) <= agora ? " pass" : "")) : "";
+      var cls = sit ? (sit.emCurso.indexOf(a) >= 0 ? " em-curso" : (fimDe(a) <= agora ? " pass" : "")) : "";
       h += '<div class="loc-item' + cls + '"><b class="num">' + a.hora + '</b> ' + tagTipo(a) + ' <span class="t">' + esc(a.titulo) + '</span>' + palco(a, true) + '</div>';
     });
     h += '</div>';

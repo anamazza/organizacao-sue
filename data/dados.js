@@ -1,6 +1,6 @@
-/* Gerado por tools/importar_planilha.py a partir de "plano de acao.xlsx" em 02/12/2026 16:41. Não edite à mão. */
+/* Gerado por tools/importar_planilha.py a partir de "plano de acao.xlsx" em 02/12/2026 16:43. Não edite à mão. */
 window.DADOS = {
- "geradoEm": "02/12/2026 16:41",
+ "geradoEm": "02/12/2026 16:43",
  "planilha": "plano de acao.xlsx",
  "fonteProgramacao": "programacao.docx",
  "evento": {
@@ -14,6 +14,7 @@ window.DADOS = {
   "site": "https://diid.subhue.org/static-html/congresso-sue/"
  },
  "locais": [
+  "Recepção",
   "Auditório",
   "Sala 1",
   "Sala 2",
@@ -644,6 +645,43 @@ window.DADOS = {
    ],
    "subtemas": [],
    "nota": ""
+  },
+  {
+   "id": "x01",
+   "dia": "2026-12-03",
+   "hora": "09:00",
+   "fim": "12:30",
+   "tipo": "atividade",
+   "titulo": "Credenciamento",
+   "local": "Recepção",
+   "pessoas": [],
+   "subtemas": [],
+   "nota": ""
+  },
+  {
+   "id": "x02",
+   "dia": "2026-12-03",
+   "hora": "09:30",
+   "fim": "10:00",
+   "tipo": "atividade",
+   "titulo": "Abertura oficial do evento",
+   "local": "Auditório",
+   "subtemas": [],
+   "nota": "",
+   "pessoas": [
+    {
+     "nome": "Secretário Rodrigo Prado",
+     "papel": "palestrante"
+    },
+    {
+     "nome": "Deputado Federal Daniel Soranz",
+     "papel": "palestrante"
+    },
+    {
+     "nome": "Superintendente de Urgência e Emergência Paulo Silveira",
+     "papel": "palestrante"
+    }
+   ]
   }
  ],
  "escala": [
