@@ -23,6 +23,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 args = [a for a in sys.argv[1:] if not a.startswith("--")]
 ARQ = args[0] if args else os.path.join(ROOT, "planilha", "plano de acao.xlsx")
 DOCX = os.path.join(os.path.dirname(ARQ), "programacao.docx")
+APRES = os.path.join(os.path.dirname(ARQ), "apresentacoes.xlsx")  # "Cronograma de apresentações – Simpósio.xlsx"
 SAIDA = os.path.join(ROOT, "data", "dados.js")
 
 wb = openpyxl.load_workbook(ARQ, data_only=True)
@@ -396,12 +397,90 @@ for r in range(3, ws.max_row + 1):
         "autores": linhas(ws.cell(r, 2).value),
         "tipo": txt(ws.cell(r, 3).value),
         "dia": dia_apr,
+        "hora": "",
+        "nota": "",
+    })
+
+# ------------------------------------------------------------------ Cronograma de apresentações (quando existe)
+# Planilha "Cronograma de apresentações – Simpósio.xlsx": Título do trabalho | Autor | Data e hora da apresentação.
+# É a lista que vale para dia e hora. Trabalhos da planilha antiga que não estão nela ficam como "a definir".
+fonte_trabalhos = "planilha (aba Trabalhos)"
+
+
+def chave_titulo(t):
+    return {w for w in re.split(r"\W+", sem_acento(t)) if len(w) > 3}
+
+
+def mesmo_trabalho(a, b):
+    ka, kb = chave_titulo(a), chave_titulo(b)
+    if not ka or not kb:
+        return False
+    return len(ka & kb) / min(len(ka), len(kb)) >= 0.6
+
+
+def data_hora(s):
+    """"03/12 as 14h", "03/12, às 14h." -> ("2026-12-03", "14:00")"""
+    m = re.search(r"(\d{1,2})/(\d{1,2})", txt(s))
+    if not m:
+        return None, ""
+    dia_ = "2026-%02d-%02d" % (int(m.group(2)), int(m.group(1)))
+    h = re.search(r"(\d{1,2})\s*[h:](\d{2})?", txt(s)[m.end():])
+    hora_ = ("%02d:%s" % (int(h.group(1)), h.group(2) or "00")) if h else ""
+    return dia_, hora_
+
+
+if os.path.isfile(APRES):
+    fonte_trabalhos = os.path.basename(APRES)
+    wa = openpyxl.load_workbook(APRES, data_only=True).worksheets[0]
+    novos = []
+    for r in range(2, wa.max_row + 1):
+        titulo = " ".join(linhas(wa.cell(r, 1).value))
+        if not titulo:
+            continue
+        autor = txt(wa.cell(r, 2).value).strip(" ,")
+        dia_, hora_ = data_hora(wa.cell(r, 3).value)
+        novos.append({"id": "w%02d" % r, "titulo": titulo, "autores": [autor] if autor else [], "tipo": "", "dia": dia_, "hora": hora_, "nota": ""})
+    antigos = trabalhos
+    trabalhos = []
+    for n in novos:
+        velho = next((t for t in antigos if mesmo_trabalho(t["titulo"], n["titulo"])), None)
+        if velho:
+            n["tipo"] = velho["tipo"]
+            if len(velho["autores"]) > len(n["autores"]):
+                n["autores"] = velho["autores"]
+            antigos = [t for t in antigos if t is not velho]
+        if not n["dia"]:
+            n["nota"] = "Sem data no cronograma de apresentações."
+        trabalhos.append(n)
+    for t in antigos:
+        t["dia"], t["hora"] = None, ""
+        t["nota"] = "Não consta no cronograma de apresentações."
+        trabalhos.append(t)
+
+# Sessões de apresentação de trabalhos entram na programação (local a confirmar)
+sessoes = {}
+for t in trabalhos:
+    if t["dia"] and t["hora"]:
+        sessoes.setdefault((t["dia"], t["hora"]), []).append(t)
+for (dia_, hora_), lista in sorted(sessoes.items()):
+    programacao.append({
+        "id": "w" + dia_[-2:] + hora_.replace(":", ""),
+        "dia": dia_,
+        "hora": hora_,
+        "fim": "%02d:%s" % (int(hora_[:2]) + 2, hora_[3:]),
+        "tipo": "trabalhos",
+        "titulo": "Apresentação de trabalhos",
+        "local": "",
+        "pessoas": [{"nome": n, "papel": "autor"} for n in dict.fromkeys(t["autores"][0] for t in lista if t["autores"])],
+        "subtemas": [t["titulo"] for t in lista],
+        "nota": "",
     })
 
 dados = {
     "geradoEm": datetime.datetime.now().strftime("%d/%m/%Y %H:%M"),
     "planilha": os.path.basename(ARQ),
     "fonteProgramacao": fonte_programacao,
+    "fonteTrabalhos": fonte_trabalhos,
     "evento": {
         "nome": "1º Simpósio de Urgência e Emergência",
         "orgao": "SMS-Rio · SUBHUE",
@@ -423,6 +502,6 @@ with open(SAIDA, "w", encoding="utf-8") as f:
     f.write(";\n")
 
 print("dados.js gerado:", SAIDA)
-print(" programação de:", fonte_programacao)
+print(" programação de:", fonte_programacao, "| trabalhos de:", fonte_trabalhos)
 print(" programação:", len(programacao), "| mesas com falas:", sum(1 for a in programacao if a["subtemas"]),
       "| locais:", locais, "| escala:", len(escala), "| trabalhos:", len(trabalhos))

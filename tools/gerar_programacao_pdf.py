@@ -16,7 +16,7 @@ PDF = os.path.join(ROOT, "Programacao-1-Simposio-UE.pdf")
 s = open(os.path.join(ROOT, "data", "dados.js"), encoding="utf-8").read()
 D = json.loads(s[s.index("{"):s.rindex(";")])
 
-TIPO = {"mesa": "Mesa-redonda", "palestra": "Palestra", "oficina": "Oficina prática", "atividade": ""}
+TIPO = {"mesa": "Mesa-redonda", "palestra": "Palestra", "oficina": "Oficina prática", "trabalhos": "Trabalhos", "atividade": ""}
 
 
 def minutos(h):
@@ -52,14 +52,19 @@ for i, dia in enumerate(dias):
         pal = [p for p in a["pessoas"] if p["papel"] == "palestrante"]
         med = [p for p in a["pessoas"] if p["papel"] == "mediador"]
         quem = ""
+        titulo = a["titulo"]
+        if a["tipo"] == "trabalhos":
+            n = len(a["subtemas"])
+            quem = '<span class="quem">%d %s · apresentação dos autores</span>' % (n, "trabalho" if n == 1 else "trabalhos")
         if pal:
             quem += '<span class="quem">' + " <i>·</i> ".join(e(nome_curto(p["nome"])) for p in pal) + "</span>"
         if med:
             quem += ' <span class="med">Mediação: ' + e(nome_curto(med[0]["nome"])) + "</span>"
+        local = ('<span class="local">%s</span>' % e(a["local"])) if a["local"] else '<span class="local pend">local a confirmar</span>'
         linhas.append(
             '<div class="row %s"><div class="hora">%s</div><div class="corpo">'
-            '<div class="cab">%s<span class="titulo">%s</span><span class="local">%s</span></div>'
-            '%s</div></div>' % (a["tipo"], e(a["hora"].replace(":00", "h").replace(":", "h")), tag, e(a["titulo"]), e(a["local"]),
+            '<div class="cab">%s<span class="titulo">%s</span>%s</div>'
+            '%s</div></div>' % (a["tipo"], e(a["hora"].replace(":00", "h").replace(":", "h")), tag, e(titulo), local,
                               ('<div class="pessoas">%s</div>' % quem) if quem else "")
         )
     paginas.append(
@@ -78,7 +83,7 @@ CSS = """
 @page { size: A4; margin: 0; }
 * { box-sizing: border-box; }
 html, body { margin: 0; padding: 0; }
-body { font-family: "Source Sans 3", "Segoe UI", Arial, sans-serif; color: #2B3140; background: #fff; font-size: 9.6pt; line-height: 1.3; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+body { font-family: "Source Sans 3", "Segoe UI", Arial, sans-serif; color: #2B3140; background: #fff; font-size: 9.3pt; line-height: 1.28; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
 .pagina { width: 210mm; height: 297mm; padding: 0 0 0 0; page-break-after: always; display: flex; flex-direction: column; background: #F5F7FA; overflow: hidden; }
 .pagina:last-child { page-break-after: auto; }
 .topo { background: #1B1F2A; color: #fff; display: flex; align-items: center; gap: 9mm; padding: 5mm 12mm 4.5mm; border-top: 1.2mm solid; border-image: linear-gradient(90deg,#880A12 0%,#602838 35%,#404058 55%,#285878 75%,#0078A0 100%) 1; }
@@ -87,22 +92,25 @@ body { font-family: "Source Sans 3", "Segoe UI", Arial, sans-serif; color: #2B31
 .topo h1 { font-family: "Montserrat", "Segoe UI", Arial, sans-serif; font-size: 18pt; font-weight: 800; margin: 1mm 0 1mm; letter-spacing: -.01em; }
 .topo .sub { font-size: 9.5pt; color: rgba(255,255,255,.75); font-weight: 600; }
 .ecg { height: 5mm; background: url("../assets/linha-batimentos.png") center / auto 100% no-repeat; margin: 1.5mm 0 .5mm; opacity: .9; }
-main { flex: 1; padding: 0 10mm; display: flex; flex-direction: column; gap: 1.1mm; }
+main { flex: 1; padding: 0 10mm; display: flex; flex-direction: column; gap: .9mm; }
 .row { display: grid; grid-template-columns: 14mm 1fr; background: #fff; border: 1px solid #D8DEE6; border-radius: 1.6mm; overflow: hidden; break-inside: avoid; }
 .row .hora { font-family: "Montserrat", "Segoe UI", Arial, sans-serif; font-weight: 800; font-size: 10.5pt; color: #1B1F2A; background: #EDF1F5; display: flex; align-items: center; justify-content: center; border-right: 1px solid #D8DEE6; }
 .row.mesa .hora { background: #E2F0F6; color: #005C7B; }
 .row.oficina .hora { background: #F8E7E8; color: #880A12; }
-.row .corpo { padding: 1mm 2.6mm 1.1mm; }
+.row .corpo { padding: .8mm 2.6mm .9mm; }
 .cab { display: flex; align-items: baseline; gap: 2mm; flex-wrap: wrap; }
 .tag { font-family: "Montserrat", "Segoe UI", Arial, sans-serif; font-size: 6.4pt; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; padding: .5mm 1.4mm; border-radius: 1mm; background: #E9E9F0; color: #404058; white-space: nowrap; }
 .tag.mesa { background: #E2F0F6; color: #005C7B; }
 .tag.oficina { background: #F8E7E8; color: #880A12; }
-.titulo { font-family: "Montserrat", "Segoe UI", Arial, sans-serif; font-weight: 700; font-size: 9.3pt; color: #1B1F2A; flex: 1; min-width: 60%; }
+.titulo { font-family: "Montserrat", "Segoe UI", Arial, sans-serif; font-weight: 700; font-size: 9pt; color: #1B1F2A; flex: 1; min-width: 60%; }
 .local { font-size: 7.6pt; font-weight: 700; color: #005C7B; background: #E2F0F6; border-radius: 99px; padding: .3mm 2mm; white-space: nowrap; margin-left: auto; }
-.pessoas { margin-top: .3mm; font-size: 8.6pt; color: #5E6675; }
+.local.pend { color: #A3660F; background: #FBF0D9; font-weight: 600; font-style: italic; }
+.tag.trabalhos { background: #FBF0D9; color: #A3660F; }
+.row.trabalhos .hora { background: #FBF0D9; color: #A3660F; }
+.pessoas { margin-top: .2mm; font-size: 8.4pt; color: #5E6675; }
 .pessoas i { font-style: normal; opacity: .55; margin: 0 .3mm; }
 .pessoas .med { color: #A3660F; font-weight: 600; margin-left: 1.5mm; }
-footer { display: flex; align-items: center; justify-content: space-between; gap: 6mm; padding: 2mm 10mm 4mm; font-size: 7.3pt; color: #5E6675; }
+footer { display: flex; align-items: center; justify-content: space-between; gap: 6mm; padding: 1.5mm 10mm 3.5mm; font-size: 7.3pt; color: #5E6675; }
 footer .org { font-family: "Montserrat", "Segoe UI", Arial, sans-serif; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; font-size: 6.6pt; max-width: 110mm; }
 footer .site { font-family: "Montserrat", "Segoe UI", Arial, sans-serif; font-weight: 700; font-size: 7pt; color: #005C7B; white-space: nowrap; }
 """

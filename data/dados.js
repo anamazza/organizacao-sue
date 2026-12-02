@@ -1,8 +1,9 @@
-/* Gerado por tools/importar_planilha.py a partir de "plano de acao.xlsx" em 02/12/2026 16:43. Não edite à mão. */
+/* Gerado por tools/importar_planilha.py a partir de "plano de acao.xlsx" em 02/12/2026 16:51. Não edite à mão. */
 window.DADOS = {
- "geradoEm": "02/12/2026 16:43",
+ "geradoEm": "02/12/2026 16:51",
  "planilha": "plano de acao.xlsx",
  "fonteProgramacao": "programacao.docx",
+ "fonteTrabalhos": "apresentacoes.xlsx",
  "evento": {
   "nome": "1º Simpósio de Urgência e Emergência",
   "orgao": "SMS-Rio · SUBHUE",
@@ -682,6 +683,99 @@ window.DADOS = {
      "papel": "palestrante"
     }
    ]
+  },
+  {
+   "id": "w031400",
+   "dia": "2026-12-03",
+   "hora": "14:00",
+   "fim": "16:00",
+   "tipo": "trabalhos",
+   "titulo": "Apresentação de trabalhos",
+   "local": "",
+   "pessoas": [
+    {
+     "nome": "David Eumar de Macedo Oliveira",
+     "papel": "autor"
+    },
+    {
+     "nome": "Gabriella Figueiredo de Oliveira Chipitelli",
+     "papel": "autor"
+    },
+    {
+     "nome": "Bárbara Carvalho Monteiro",
+     "papel": "autor"
+    },
+    {
+     "nome": "Gabriel Pontes Pacheco",
+     "papel": "autor"
+    },
+    {
+     "nome": "Thabata Paradas",
+     "papel": "autor"
+    }
+   ],
+   "subtemas": [
+    "Internações de urgência e mortalidade hospitalar por colangite no estado do Rio de Janeiro: análise de 2021 a 2025",
+    "Internações por fratura da extremidade superior do úmero em idosos no Rio de Janeiro: evolução temporal, mortalidade, permanência e custos (2015–2025)",
+    "A atuação do psicólogo no contexto de urgência e emergência hospitalar: reflexões sobre a prática no setor de pronto-socorro",
+    "Cefaleia súbita na emergência: fatores associados ao diagnóstico tardio da hemorragia subaracnóidea",
+    "Perfil epidemiológico e letalidade hospitalar por hemorragia gastrointestinal de urgência no município do rio de janeiro: estudo ecológico",
+    "Modelo Colaborativo entre Hemocentro e Centro de Trauma para Implantação de Sangue Total de Baixo Título no SUS"
+   ],
+   "nota": ""
+  },
+  {
+   "id": "w041000",
+   "dia": "2026-12-04",
+   "hora": "10:00",
+   "fim": "12:00",
+   "tipo": "trabalhos",
+   "titulo": "Apresentação de trabalhos",
+   "local": "",
+   "pessoas": [
+    {
+     "nome": "Joice da Costa Rodrigues Lacerda",
+     "papel": "autor"
+    },
+    {
+     "nome": "Maria Luíza Ramos Oliveira de Souza",
+     "papel": "autor"
+    },
+    {
+     "nome": "Ana Beatriz Diniz de Oliveira",
+     "papel": "autor"
+    }
+   ],
+   "subtemas": [
+    "Superlotação nos serviços de urgência e emergência: repercussões na segurança do paciente e na assistência de enfermagem",
+    "Imunoparalisia na Sepse em Pacientes Internados no UTI: As Imunoparalisias Mais Comuns e Seus Biomarcadores",
+    "Quando o ritmo cardíaco falha: análise de casos reais de arritmias e suas repercussões clínicas no contexto esportivo."
+   ],
+   "nota": ""
+  },
+  {
+   "id": "w041400",
+   "dia": "2026-12-04",
+   "hora": "14:00",
+   "fim": "16:00",
+   "tipo": "trabalhos",
+   "titulo": "Apresentação de trabalhos",
+   "local": "",
+   "pessoas": [
+    {
+     "nome": "Henrique Ferraz Braida",
+     "papel": "autor"
+    },
+    {
+     "nome": "Guilherme Cesar Fernandes de Oliveira da Costa",
+     "papel": "autor"
+    }
+   ],
+   "subtemas": [
+    "Fratura diafisária do fêmur em lactente de 1 mês com suspeita de trauma não acidental",
+    "Insuficiência respiratória tardia após ingestão de ovas de baiacu: relato de caso de intoxicação presumida por tetrodotoxina no Rio de Janeiro"
+   ],
+   "nota": ""
   }
  ],
  "escala": [
@@ -799,16 +893,176 @@ window.DADOS = {
  ],
  "trabalhos": [
   {
-   "id": "t03",
-   "titulo": "Implementação de boas práticas assistenciais em uma Unidade de Urgência e Emergência",
+   "id": "w02",
+   "titulo": "Internações de urgência e mortalidade hospitalar por colangite no estado do Rio de Janeiro: análise de 2021 a 2025",
    "autores": [
-    "Renatta Glaucy F. Thomaz Gomes"
+    "David Eumar de Macedo Oliveira"
    ],
-   "tipo": "Relato de caso",
-   "dia": "2026-12-04"
+   "tipo": "",
+   "dia": "2026-12-03",
+   "hora": "14:00",
+   "nota": ""
   },
   {
-   "id": "t04",
+   "id": "w03",
+   "titulo": "Internações por fratura da extremidade superior do úmero em idosos no Rio de Janeiro: evolução temporal, mortalidade, permanência e custos (2015–2025)",
+   "autores": [
+    "David Eumar de Macedo Oliveira"
+   ],
+   "tipo": "",
+   "dia": "2026-12-03",
+   "hora": "14:00",
+   "nota": ""
+  },
+  {
+   "id": "w04",
+   "titulo": "Manejo Emergencial da Síndrome do Coração Partido (Cardiomiopatia de Takotsubo) Induzida por Estresse Agudo: Revisão Sistemática e Meta-Análise (2019-2026))",
+   "autores": [
+    "Ana Caroline de Oliveira Lobato Martins"
+   ],
+   "tipo": "",
+   "dia": null,
+   "hora": "",
+   "nota": "Sem data no cronograma de apresentações."
+  },
+  {
+   "id": "w05",
+   "titulo": "Tamponamento Pericárdico Traumático por Ferimento Penetrante de Tórax: Protocolos de Atendimento Rápido e Pericardiocentese vs. Toracotomia de Emergência",
+   "autores": [
+    "Ana Caroline de Oliveira Lobato Martins"
+   ],
+   "tipo": "",
+   "dia": null,
+   "hora": "",
+   "nota": "Sem data no cronograma de apresentações."
+  },
+  {
+   "id": "w06",
+   "titulo": "Manejo Emergencial das Crises Hipertensivas: Diferenciação entre Urgência e Emergência Hipertensiva nos Serviços de Emergência",
+   "autores": [
+    "Ana Caroline de Oliveira Lobato Martins"
+   ],
+   "tipo": "",
+   "dia": null,
+   "hora": "",
+   "nota": "Sem data no cronograma de apresentações."
+  },
+  {
+   "id": "w07",
+   "titulo": "A atuação do psicólogo no contexto de urgência e emergência hospitalar: reflexões sobre a prática no setor de pronto-socorro",
+   "autores": [
+    "Gabriella Figueiredo de Oliveira Chipitelli"
+   ],
+   "tipo": "",
+   "dia": "2026-12-03",
+   "hora": "14:00",
+   "nota": ""
+  },
+  {
+   "id": "w08",
+   "titulo": "Cefaleia súbita na emergência: fatores associados ao diagnóstico tardio da hemorragia subaracnóidea",
+   "autores": [
+    "Bárbara Carvalho Monteiro"
+   ],
+   "tipo": "",
+   "dia": "2026-12-03",
+   "hora": "14:00",
+   "nota": ""
+  },
+  {
+   "id": "w09",
+   "titulo": "Superlotação nos serviços de urgência e emergência: repercussões na segurança do paciente e na assistência de enfermagem",
+   "autores": [
+    "Joice da Costa Rodrigues Lacerda"
+   ],
+   "tipo": "",
+   "dia": "2026-12-04",
+   "hora": "10:00",
+   "nota": ""
+  },
+  {
+   "id": "w10",
+   "titulo": "Perfil epidemiológico e letalidade hospitalar por hemorragia gastrointestinal de urgência no município do rio de janeiro: estudo ecológico",
+   "autores": [
+    "Gabriel Pontes Pacheco"
+   ],
+   "tipo": "",
+   "dia": "2026-12-03",
+   "hora": "14:00",
+   "nota": ""
+  },
+  {
+   "id": "w11",
+   "titulo": "Quando o coração para em campo: analise de casos reais de parada cardiorrespiratória no futebol e a importância dos primeiros socorros",
+   "autores": [
+    "Julia Paz"
+   ],
+   "tipo": "",
+   "dia": null,
+   "hora": "",
+   "nota": "Sem data no cronograma de apresentações."
+  },
+  {
+   "id": "w12",
+   "titulo": "Imunoparalisia na Sepse em Pacientes Internados no UTI: As Imunoparalisias Mais Comuns e Seus Biomarcadores",
+   "autores": [
+    "Maria Luíza Ramos Oliveira de Souza"
+   ],
+   "tipo": "",
+   "dia": "2026-12-04",
+   "hora": "10:00",
+   "nota": ""
+  },
+  {
+   "id": "w13",
+   "titulo": "Quando o ritmo cardíaco falha: análise de casos reais de arritmias e suas repercussões clínicas no contexto esportivo.",
+   "autores": [
+    "Ana Beatriz Diniz de Oliveira"
+   ],
+   "tipo": "",
+   "dia": "2026-12-04",
+   "hora": "10:00",
+   "nota": ""
+  },
+  {
+   "id": "w14",
+   "titulo": "Quando o trauma acontece em campo: análise de casos reais de lesões graves no futebol e a importância dos primeiros socorros",
+   "autores": [
+    "Maria Eduarda Costa Pereira Nunes"
+   ],
+   "tipo": "",
+   "dia": null,
+   "hora": "",
+   "nota": "Sem data no cronograma de apresentações."
+  },
+  {
+   "id": "w15",
+   "titulo": "Fratura diafisária do fêmur em lactente de 1 mês com suspeita de trauma não acidental",
+   "autores": [
+    "Henrique Ferraz Braida"
+   ],
+   "tipo": "",
+   "dia": "2026-12-04",
+   "hora": "14:00",
+   "nota": ""
+  },
+  {
+   "id": "w16",
+   "titulo": "Insuficiência respiratória tardia após ingestão de ovas de baiacu: relato de caso de intoxicação presumida por tetrodotoxina no Rio de Janeiro",
+   "autores": [
+    "Guilherme Cesar Fernandes de Oliveira da Costa",
+    "Celso Vieira da Silva Junior",
+    "Isabelle Carolina Chaves de Almeida",
+    "Ernesto Ricardo da Silva Novaes",
+    "Moema Lima de Marca Neta"
+   ],
+   "tipo": "Relato de caso",
+   "dia": "2026-12-04",
+   "hora": "14:00",
+   "nota": ""
+  },
+  {
+   "id": "w17",
    "titulo": "Modelo Colaborativo entre Hemocentro e Centro de Trauma para Implantação de Sangue Total de Baixo Título no SUS",
    "autores": [
     "Thabata Paradas",
@@ -824,7 +1078,20 @@ window.DADOS = {
     "Luiz M. Amorim Filho"
    ],
    "tipo": "Trabalho",
-   "dia": "2026-12-03"
+   "dia": "2026-12-03",
+   "hora": "14:00",
+   "nota": ""
+  },
+  {
+   "id": "t03",
+   "titulo": "Implementação de boas práticas assistenciais em uma Unidade de Urgência e Emergência",
+   "autores": [
+    "Renatta Glaucy F. Thomaz Gomes"
+   ],
+   "tipo": "Relato de caso",
+   "dia": null,
+   "hora": "",
+   "nota": "Não consta no cronograma de apresentações."
   },
   {
    "id": "t05",
@@ -833,111 +1100,9 @@ window.DADOS = {
     "José Martiniano Santos de Lima filho"
    ],
    "tipo": "Relato de caso",
-   "dia": "2026-12-04"
-  },
-  {
-   "id": "t06",
-   "titulo": "Internações de urgência e mortalidade hospitalar por colangite no estado do Rio de Janeiro: análise de 2021 a 2025",
-   "autores": [],
-   "tipo": "",
-   "dia": null
-  },
-  {
-   "id": "t07",
-   "titulo": "Internações por fratura da extremidade superior do úmero em idosos no Rio de Janeiro: evolução temporal, mortalidade, permanência e custos (2015–2025)",
-   "autores": [],
-   "tipo": "",
-   "dia": null
-  },
-  {
-   "id": "t08",
-   "titulo": "Manejo Emergencial da Síndrome do Coração Partido (Cardiomiopatia de Takotsubo) Induzida por Estresse Agudo: Revisão Sistemática e Meta-Análise (2019-2026))",
-   "autores": [],
-   "tipo": "",
-   "dia": null
-  },
-  {
-   "id": "t09",
-   "titulo": "Tamponamento Pericárdico Traumático por Ferimento Penetrante de Tórax: Protocolos de Atendimento Rápido e Pericardiocentese vs. Toracotomia de Emergência",
-   "autores": [],
-   "tipo": "",
-   "dia": null
-  },
-  {
-   "id": "t10",
-   "titulo": "Manejo Emergencial das Crises Hipertensivas: Diferenciação entre Urgência e Emergência Hipertensiva nos Serviços de Emergência",
-   "autores": [],
-   "tipo": "",
-   "dia": null
-  },
-  {
-   "id": "t11",
-   "titulo": "A ATUAÇÃO DO PSICÓLOGO NO CONTEXTO DE URGÊNCIA E EMERGÊNCIA HOSPITALAR: REFLEXÕES SOBRE A PRÁTICA NO SETOR DE PRONTO-SOCORRO",
-   "autores": [],
-   "tipo": "",
-   "dia": null
-  },
-  {
-   "id": "t12",
-   "titulo": "Cefaleia súbita na emergência: fatores associados ao diagnóstico tardio da hemorragia subaracnóidea Bárbara Carvalho Monteiro · Emergências clínicas do adulto",
-   "autores": [],
-   "tipo": "",
-   "dia": null
-  },
-  {
-   "id": "t13",
-   "titulo": "SUPERLOTAÇÃO NOS SERVIÇOS DE URGÊNCIA E EMERGÊNCIA: REPERCUSSÕES NA SEGURANÇA DO PACIENTE E NA ASSISTÊNCIA DE ENFERMAGEM",
-   "autores": [],
-   "tipo": "",
-   "dia": null
-  },
-  {
-   "id": "t14",
-   "titulo": "PERFIL EPIDEMIOLÓGICO E LETALIDADE HOSPITALAR POR HEMORRAGIA GASTROINTESTINAL DE URGÊNCIA NO MUNICÍPIO DO RIO DE JANEIRO: ESTUDO ECOLÓGICO",
-   "autores": [],
-   "tipo": "",
-   "dia": null
-  },
-  {
-   "id": "t15",
-   "titulo": "Quando o coração para em campo: analise de casos reais de parada cardiorrespiratória no futebol e a importância dos primeiros socorros",
-   "autores": [],
-   "tipo": "",
-   "dia": null
-  },
-  {
-   "id": "t16",
-   "titulo": "Imunoparalisia na Sepse em Pacientes Internados no UTI: As Imunoparalisias Mais Comuns e Seus Biomarcadores",
-   "autores": [],
-   "tipo": "",
-   "dia": null
-  },
-  {
-   "id": "t17",
-   "titulo": "Quando o ritmo cardíaco falha: análise de casos reais de arritmias e suas repercussões clínicas no contexto esportivo.",
-   "autores": [],
-   "tipo": "",
-   "dia": null
-  },
-  {
-   "id": "t18",
-   "titulo": "Quando o trauma acontece em campo: análise de casos reais de lesões graves no futebol e a importância dos primeiros socorros",
-   "autores": [],
-   "tipo": "",
-   "dia": null
-  },
-  {
-   "id": "t19",
-   "titulo": "Insuficiência respiratória tardia após ingestão de ovas de baiacu: Relato de caso de intoxicação presumida por tetrodotoxina no Rio de Janeiro",
-   "autores": [
-    "Guilherme Cesar Fernandes de Oliveira da Costa",
-    "Celso Vieira da Silva Junior",
-    "Isabelle Carolina Chaves de Almeida",
-    "Ernesto Ricardo da Silva Novaes",
-    "Moema Lima de Marca Neta"
-   ],
-   "tipo": "Relato de caso",
-   "dia": "2026-12-03"
+   "dia": null,
+   "hora": "",
+   "nota": "Não consta no cronograma de apresentações."
   },
   {
    "id": "t20",
@@ -947,7 +1112,9 @@ window.DADOS = {
     "Ernesto Novaes"
    ],
    "tipo": "Relato de caso",
-   "dia": "2026-12-04"
+   "dia": null,
+   "hora": "",
+   "nota": "Não consta no cronograma de apresentações."
   }
  ]
 };

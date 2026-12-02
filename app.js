@@ -7,13 +7,14 @@
    ===================================================================== */
 "use strict";
 
-var APP_VER = "02/12/2026 · 2";
+var APP_VER = "02/12/2026 · 3";
 var D = window.DADOS || {};
 var DIAS = (D.evento && D.evento.dias) || ["2026-12-03", "2026-12-04"];
 var LOCAIS = D.locais || [];
 var PROG = (D.programacao || []).slice().sort(function (a, b) { return a.dia === b.dia ? minutos(a.hora) - minutos(b.hora) : (a.dia < b.dia ? -1 : 1); });
-var TIPO = { mesa: "Mesa-redonda", palestra: "Palestra", oficina: "Oficina prática", atividade: "Atividade" };
-var DURACAO = { mesa: 120, palestra: 30, oficina: 90, atividade: 60 }; // minutos, estimativa para "agora"
+var TIPO = { mesa: "Mesa-redonda", palestra: "Palestra", oficina: "Oficina prática", trabalhos: "Trabalhos", atividade: "Atividade" };
+var TIPO_PLURAL = { mesa: "Mesas-redondas", palestra: "Palestras", oficina: "Oficinas práticas", trabalhos: "Trabalhos" };
+var DURACAO = { mesa: 120, palestra: 30, oficina: 90, trabalhos: 120, atividade: 60 }; // minutos, estimativa para "agora"
 
 function $(id) { return document.getElementById(id); }
 function esc(s) {
@@ -85,8 +86,14 @@ function cartaoAtividade(a, estado) {
   h += '<div class="h num">' + a.hora + (estado === "agora-sim" ? '<small>agora</small>' : "") + '</div><div>';
   h += '<div class="cab">' + tagTipo(a) + chipLocal(a) + '</div>';
   h += '<h3>' + esc(a.titulo) + '</h3>';
-  if (a.pessoas.length || a.tipo !== "atividade") h += '<p class="rotulo">No palco</p>' + palco(a);
-  if (a.subtemas.length) h += '<p class="rotulo">Falas da mesa</p><ol class="falas">' + a.subtemas.map(function (s) { return '<li>' + esc(s) + '</li>'; }).join("") + '</ol>';
+  if (a.tipo === "trabalhos") {
+    if (!a.local) h += '<p class="mut" style="margin:0 0 4px"><i>Local a confirmar</i></p>';
+    h += '<p class="rotulo">Trabalhos apresentados</p><ol class="falas">' + a.subtemas.map(function (s) { return '<li>' + esc(s) + '</li>'; }).join("") + '</ol>';
+    if (a.pessoas.length) h += '<p class="rotulo">Apresentam</p>' + palco(a, true);
+  } else {
+    if (a.pessoas.length || a.tipo !== "atividade") h += '<p class="rotulo">No palco</p>' + palco(a);
+    if (a.subtemas.length) h += '<p class="rotulo">Falas da mesa</p><ol class="falas">' + a.subtemas.map(function (s) { return '<li>' + esc(s) + '</li>'; }).join("") + '</ol>';
+  }
   if (a.nota) h += '<div class="nota">' + esc(a.nota) + '</div>';
   h += '</div></article>';
   return h;
@@ -207,7 +214,7 @@ function renderProg() {
   h += '<div class="acoes" style="margin-top:0">' + btnPdf() + '</div>';
   h += seletorDias(dia, "dia");
   h += '<div class="chips"><button class="chip ' + (!fLocal ? "on" : "") + '" data-local="">Todos os locais</button>' + LOCAIS.map(function (l) { return '<button class="chip ' + (fLocal === l ? "on" : "") + '" data-local="' + esc(l) + '">' + esc(l) + '</button>'; }).join("") + '</div>';
-  h += '<div class="chips"><button class="chip ' + (!fTipo ? "on" : "") + '" data-tipo="">Tudo</button>' + ["mesa", "palestra", "oficina"].map(function (t) { return '<button class="chip ' + (fTipo === t ? "on" : "") + '" data-tipo="' + t + '">' + TIPO[t] + 's</button>'; }).join("") + '</div>';
+  h += '<div class="chips"><button class="chip ' + (!fTipo ? "on" : "") + '" data-tipo="">Tudo</button>' + ["mesa", "palestra", "oficina", "trabalhos"].map(function (t) { return '<button class="chip ' + (fTipo === t ? "on" : "") + '" data-tipo="' + t + '">' + TIPO_PLURAL[t] + '</button>'; }).join("") + '</div>';
   if (!lista.length) h += '<p class="mut">Nenhuma atividade com esse filtro.</p>';
   var sit = agora !== null ? situacao(lista, agora) : null;
   lista.forEach(function (a) {
@@ -298,15 +305,25 @@ function renderPal() {
 function renderTrab() {
   var el = $("scr-trab");
   var T = D.trabalhos || [];
-  var h = '<h2>Trabalhos aprovados</h2><p class="sub">Trabalhos e relatos de caso aprovados e o dia de apresentação de cada um.</p>';
-  var grupos = DIAS.map(function (d, i) { return { rot: (i + 1) + "º dia · " + nomeDia(d, true), itens: T.filter(function (t) { return t.dia === d; }) }; });
-  grupos.push({ rot: "Dia de apresentação a definir", itens: T.filter(function (t) { return !t.dia; }) });
+  var h = '<h2>Trabalhos aprovados</h2><p class="sub">Trabalhos e relatos de caso aprovados, com o dia e a hora da apresentação de cada um.</p>';
+  var grupos = [];
+  T.forEach(function (t) {
+    var k = t.dia ? t.dia + "|" + (t.hora || "") : "";
+    var g = grupos.filter(function (x) { return x.k === k; })[0];
+    if (!g) {
+      g = { k: k, dia: t.dia, hora: t.hora, itens: [] };
+      grupos.push(g);
+    }
+    g.itens.push(t);
+  });
+  grupos.sort(function (a, b) { return a.k === b.k ? 0 : (!a.k ? 1 : (!b.k ? -1 : (a.k < b.k ? -1 : 1))); });
   grupos.forEach(function (g) {
-    if (!g.itens.length) return;
-    h += '<div class="cgroup">' + esc(g.rot) + '<span class="n">' + g.itens.length + '</span></div>';
+    var rot = g.dia ? (numDia(g.dia) + "º dia · " + nomeDia(g.dia) + (g.hora ? " · " + g.hora.replace(":00", "h").replace(":", "h") : "")) : "Data a definir";
+    h += '<div class="cgroup">' + esc(rot) + '<span class="n">' + g.itens.length + '</span></div>';
     g.itens.forEach(function (t) {
       h += '<div class="item">' + (t.tipo ? '<span class="tag">' + esc(t.tipo) + '</span>' : "") + '<h3>' + esc(t.titulo) + '</h3>' +
-        '<div class="autores">' + (t.autores.length ? esc(t.autores.join(", ")) : "<i>autores a confirmar</i>") + '</div></div>';
+        '<div class="autores">' + (t.autores.length ? esc(t.autores.join(", ")) : "<i>autores a confirmar</i>") + '</div>' +
+        (t.nota ? '<div class="nota">' + esc(t.nota) + '</div>' : "") + '</div>';
     });
   });
   el.innerHTML = h;
